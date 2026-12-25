@@ -3,9 +3,13 @@ dist/
 .pages/
 *.log
 artifacts/
+test-results/
+playwright-report/
 /scripts/
 /scripts/*
 !/scripts/
 !/scripts/export-vector-artwork.mjs
 !/scripts/vector-canvas.mjs
+!/scripts/render-thumbnails.mjs
+!/scripts/compress-model.mjs
 /assets/

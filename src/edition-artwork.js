@@ -1,6 +1,6 @@
-import referenceTraces from './reference-traces.json';
-import {anniversaryPsLogo} from './anniversary-ps';
-import {additionalEditions,catalogPartColor,drawCatalogArtwork,drawTracedArtwork,catalogEditionSurface} from './catalog-artwork';
+import referenceTraces from './reference-traces.json' with {type:'json'};
+import {anniversaryPsLogo} from './anniversary-ps.js';
+import {additionalEditions,catalogPartColor,drawCatalogArtwork,drawTracedArtwork,catalogEditionSurface} from './catalog-artwork.js';
 // Reference-based recreations, not extracted official production maps.
 // A secondary UV set projects the front artwork onto the supplied model's surfaces.
 export const recreatedEditions = new Set(['anniversary','gt','wolverine-yellow','wolverine-metal','astro','astro-joyful','spiderman','godofwar',...additionalEditions]);

@@ -8,9 +8,13 @@
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "prepare-models": "python scripts/prepare_models.py"
+    "prepare-models": "python scripts/prepare_models.py",
+    "test": "node --test 'tests/unit/*.test.js'",
+    "test:e2e": "playwright test",
+    "thumbnails": "node scripts/render-thumbnails.mjs"
   },
   "devDependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
     "@playwright/test": "^1.64.1",
     "@vitejs/plugin-vue": "^6.0.10",
     "three": "^0.180.0",
@@ -18,5 +22,8 @@
   },
   "dependencies": {
     "vue": "^3.5.44"
+  },
+  "engines": {
+    "node": ">=22.12"
   }
 }

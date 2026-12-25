@@ -1,4 +1,4 @@
-import {editionSurface} from './edition-artwork';
+import {editionSurface} from './edition-artwork.js';
 
 // Linear data, not sRGB: R = roughness, G = metalness,
 // B = clearcoat * .45 + printed-region flag * .5. Opaque pixels avoid losing

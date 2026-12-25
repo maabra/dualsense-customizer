@@ -5,9 +5,9 @@ Reviewed November 2, 2026 against PlayStation product descriptions and imagery. 
 | Presets | Reference behavior | Preview |
 | --- | --- | --- |
 | Original White | Factory white plastic with black accents | Default model textures on factory-white parts. |
-| Classic White | Original white-and-black controller | Same factory appearance as Original White: white shell, black trim, sticks and triggers, translucent controls. |
+| Classic White | Original white-and-black controller | Same factory appearance as Original White, so the menu lists only Original White; Classic White remains valid in saved designs: white shell, black trim, sticks and triggers, translucent controls. |
 | Midnight Black, Cosmic Red, Starlight Blue, Galactic Purple, Nova Pink | Standard molded colors with black center trim and hardware | Whole-controller presets color the shell, touchpad and matching controls, retaining black center trim, sticks, bumpers, triggers, PS and mute buttons. Approximate hues with matte finishes. |
-| Cobalt Blue, Volcanic Red, Sterling Silver | Smooth metallic shell with black center trim and hardware | Whole-controller presets keep the same black hardware layout as the molded colors. Metallic shell and matching controls; hues are approximate. |
+| Cobalt Blue, Volcanic Red, Sterling Silver | Smooth metallic shell with black center trim and hardware | Whole-controller presets keep the same black hardware layout as the molded colors. Metallic shell and matching controls; hues are approximate. The source model's metalness map marks the whole shell as plastic, so it is only used for the untouched factory finish. |
 | Chroma Pearl, Chroma Indigo, Chroma Teal | Iridescent finishes that shift with viewing angle | Iridescence is simulated. Pearl uses a white base with a subtle cream/pink sheen; Indigo blue/purple, and Teal green hues. Not an exact optical match. |
 | Techno Red, Remix Green, Rhythm Blue | Glossy black-to-neon gradients wrapping the front and back | Continuous height-based black-to-neon gradient on the front and rear with gloss. |
 

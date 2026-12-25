@@ -12,9 +12,9 @@ html,body{margin:0;min-height:100%;background:#090d16;color:#e5efff;color-scheme
 #boot-reload{display:inline-block;padding:12px 18px;border-radius:7px;background:#78b6ff;color:#0e284a;text-decoration:none;font-size:13px;font-weight:600}
 #boot-state{font-size:11px;color:#829ab9;margin:24px 0 0}
 </style>
-  <script type="module" crossorigin src="./assets/index-CGpPBKNg.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/vue-CN4W41bt.js">
-  <link rel="stylesheet" crossorigin href="./assets/index-BJeVkNkG.css">
+  <script type="module" crossorigin src="./assets/index-BDPU5vNn.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/vue-Dig6JKST.js">
+  <link rel="stylesheet" crossorigin href="./assets/index-CjNh4TAz.css">
 </head>
 <body>
 <section id="boot-screen" aria-labelledby="boot-title">
@@ -23,7 +23,7 @@ html,body{margin:0;min-height:100%;background:#090d16;color:#e5efff;color-scheme
 <div id="app"></div>
 <script>
   (() => {
-    let ready = false, failed = false, crashed = false;
+    let ready = false, failed = false;
     const screen = document.getElementById('boot-screen');
     function fail() {
       if (ready || failed) return;
@@ -36,14 +36,13 @@ html,body{margin:0;min-height:100%;background:#090d16;color:#e5efff;color-scheme
     }
     const timer = setTimeout(fail, 12000);
     window.studioBoot = {
-      ready() { if (crashed) return; ready = true; clearTimeout(timer); screen.hidden = true; },
+      ready() { ready = true; clearTimeout(timer); screen.hidden = true; },
       fail,
-      crash() { crashed = true; ready = false; failed = false; fail(); }
     };
     window.addEventListener('error', event => {
       if (!ready && (event.target instanceof HTMLScriptElement || event.error || event.message)) fail();
     }, true);
     window.addEventListener('unhandledrejection', () => { if (!ready) fail(); });
   })();
-</script>
+</script>
 </body></html>

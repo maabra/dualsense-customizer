@@ -23,7 +23,7 @@ html,body{margin:0;min-height:100%;background:#090d16;color:#e5efff;color-scheme
 <div id="app"></div>
 <script>
   (() => {
-    let ready = false, failed = false, crashed = false;
+    let ready = false, failed = false;
     const screen = document.getElementById('boot-screen');
     function fail() {
       if (ready || failed) return;
@@ -36,9 +36,8 @@ html,body{margin:0;min-height:100%;background:#090d16;color:#e5efff;color-scheme
     }
     const timer = setTimeout(fail, 12000);
     window.studioBoot = {
-      ready() { if (crashed) return; ready = true; clearTimeout(timer); screen.hidden = true; },
+      ready() { ready = true; clearTimeout(timer); screen.hidden = true; },
       fail,
-      crash() { crashed = true; ready = false; failed = false; fail(); }
     };
     window.addEventListener('error', event => {
       if (!ready && (event.target instanceof HTMLScriptElement || event.error || event.message)) fail();

@@ -4,20 +4,31 @@ An interactive 3D playground for mixing DualSense controller parts, colors, and 
 
 ## Features
 
-- Left-drag to orbit, right-drag to move, and scroll toward the cursor to zoom. Touch controls support one-finger rotation and two-finger movement and zoom. Zoom buttons span 0.75–24 model units; Reset view restores the default framing.
-- Console-inspired Customize, Light bar, and Settings menus, including keyboard tab navigation. Choosing a part opens its appearance menu; All parts returns to the overview without losing edits.
-- Grouped controls or 25 individual pieces: front and rear shell halves, center trim halves, touchpad, four face buttons, four D-pad directions, two thumbsticks, L1/R1 bumpers, L2/R2 triggers, Create, Options, PS, and mute buttons.
-- Independent colors, finishes, and texture imports for each piece.
-- Standard-color and limited-edition palettes, custom colors, and one-click randomized combinations.
-- Startup model chooser recommending the source Original model (51.9 MB), with a lightweight Low Definition option (7.2 MB).
-- Studio softbox reflections, area lighting, edition-specific material finishes, and real cast shadows on all models.
-- Clear face-button caps with reflective edges, refraction, and a separate printed-symbol insert.
-- Illuminated side light bars with subtle light spill, Player 1–4 color presets, white, and a custom color picker. Player palette references follow [PlayStation's controller color explanation](https://blog.de.playstation.com/?p=157987).
-- Transfer progress is bounded below 100% until the model is ready; missing transfer sizes use an indeterminate loading message.
-- Responsive desktop layout with a hideable customization panel, plus a draggable mobile drawer with velocity-based snapping, a compact closed position, and a preview that resizes as the drawer moves.
-- Automatically saved color and finish selections, shareable build links, JSON export, and PNG snapshots.
+**Design**
 
-Switching between Grouped parts and Individual parts preserves each piece's settings. A group displays “Mixed selections” when its pieces differ; applying a palette, finish, or texture to that group updates all its pieces. The overview tiles show each part's current appearance.
+- Paint 8 part groups or 25 individual pieces. Click a part on the 3D controller, or pick it from the menu.
+- 15 retail colors, 28 limited editions with rendered previews, and any custom color by picker or hex code.
+- Finishes for each part, plus a separate finish for printed edition artwork.
+- Import your own texture for a part (session only).
+- Copy a left piece to its right counterpart, and the other way round.
+- Randomize with matching colors, retail colors or a mix of two editions. Lock parts to keep them.
+- Undo and redo for every change.
+
+**Preview**
+
+- Drag to rotate, right-drag to move, scroll to zoom. Touch uses one finger to rotate and two to move and zoom.
+- Front, rear and perspective views, automatic rotation and five backgrounds.
+- Studio reflections, area lights, clear refractive face buttons and an illuminated light bar with [player colors](https://blog.de.playstation.com/?p=157987).
+- Two models: Original (36.6 MB) and Low Definition (7.2 MB). The studio suggests one for your device and can remember your choice.
+
+**Keep and share**
+
+- The current design saves automatically, and up to 60 named designs can be kept in the browser.
+- Short share links. Opening one never overwrites your own design: "Back to mine" returns to it.
+- Export and import designs as JSON, and save PNG images up to 4K, optionally with a transparent background.
+- Show the light bar color on a real DualSense over USB or Bluetooth in Chrome or Edge on a computer. This is experimental: the messages follow the Linux driver's format, but have only been tested against a simulated controller.
+
+Press `?` in the studio for keyboard shortcuts.
 
 ## Asset status
 
@@ -25,29 +36,28 @@ The default controller uses the supplied model and its original textures. All 28
 
 Generated part-selector icons are displayed from a transparent 5×5 atlas. The [icon asset notes and exact generation prompt](public/icons/README.md) describe the built-in image-generation step. Controller artwork is drawn in code, not image-generated.
 
-Recreated artwork and independent ink finishes are baked into the supplied model's native UV charts. Shell halves share a continuous layout, while touchpad artwork has its own perspective registration. Clear face-button caps sit above separate symbol inserts. Imported textures use the supplied model's original UV layout. Choosing an edition changes only the selected part; **Apply to entire controller** previews a complete edition.
+Recreated artwork and independent ink finishes are baked into the supplied model's native UV charts. Shell halves share a continuous layout, while touchpad artwork has its own perspective registration. Clear face-button caps sit above separate symbol inserts. Imported textures use the supplied model's original UV layout. Choosing an edition changes only the selected part; **Use on the whole controller** applies a complete edition.
 
-Imported textures must match the model's UV layout. Imports remain in the current browser session, including when switching model quality, but are not included in saved builds or share links. See [the asset guide](public/ASSETS.md) for material sets and reference maps.
+Imported textures must match the model's UV layout. Imports remain in the current browser session, including when switching model quality, but are not included in saved designs, share links or undo. See [the asset guide](public/ASSETS.md) for material sets and reference maps.
 
 This is a visual configurator. Connected surfaces are separated by geometry and spatial bounds; continuous rear-shell and center-trim surfaces are divided at the center plane. The result does not imply physical seams, replacement-part availability, or mechanical compatibility.
 
 ## Local development
 
-Requires Node.js 22.12+ (or 20.19+) and npm.
+Requires Node.js 22.12+ and npm.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Create and preview a production build:
-
-```sh
-npm run build
-npm run preview
-```
-
-Original is converted directly from `assets/original/source/model/model.dae` and its matching textures, retaining source geometry and packing the original material channels for the browser (51.9 MB). Low Definition is the lightweight GLB (7.2 MB). Sizes use decimal megabytes and reflect the current model files. No model downloads until a visitor makes a selection. Models can be changed later without losing customization settings.
+| Command | Purpose |
+| --- | --- |
+| `npm run build` | Regenerates the SVG masters and builds the site into `docs/` |
+| `npm run preview` | Serves the production build |
+| `npm test` | Unit tests: saved designs, links, undo, randomizing, artwork, controller messages |
+| `npm run test:e2e` | Browser tests. Run `npx playwright install chromium` once, or set `CHROMIUM_PATH` |
+| `npm run thumbnails` | Re-renders the edition previews after artwork or lighting changes |
 
 ## Deployment
 
@@ -63,25 +73,25 @@ Vite's relative asset base supports repository Pages paths and custom domains. N
 
 | Path | Purpose |
 | --- | --- |
-| `src/App.vue` | Vue interface, app styles, reactive controls, build state, persistence, and sharing |
-| `src/catalog.js` | Part groups, individual pieces, and palettes |
-| `src/ControllerViewport.vue` | Vue-owned WebGL viewport, scene, physical materials, cameras, model loading, and resource cleanup |
-| `src/MobileDrawer.vue` | Reactive mobile drawer, drag gestures, scroll handoff, snap positions, and responsive preview sizing |
-| `src/edition-artwork.js` | Reference-based artwork canvases, per-part colors, and secondary UV projection |
-| `src/PartIcon.vue` | Generated icon-atlas display for individual parts and groups |
+| `src/App.vue` | Layout, menus, camera, sharing and keyboard shortcuts |
+| `src/components/` | Panels, dialogs, icons and the mobile drawer |
+| `src/store.js` | The current design, part selection, undo, autosave and messages |
+| `src/design.js` | Validation of designs, share links and version migration |
+| `src/library.js`, `src/history.js`, `src/randomize.js` | Saved designs, undo history and random designs |
+| `src/catalog.js` | Part groups, individual pieces and palettes |
+| `src/studio.js` | Three.js scene, camera, model loading, part picking, image capture and cleanup |
+| `src/part-material.js` | Shaders, and how a selection maps to a physical material |
+| `src/edition-artwork.js`, `src/catalog-artwork.js`, `src/gta-artwork.js` | Drawing code for edition artwork |
+| `src/traces/` | Reference contours, one file per edition, downloaded when needed |
+| `src/controller-link.js` | Light bar messages for a real controller |
 | `public/models/` | Prepared models with configurable part materials |
-| `public/textures/reference/` | Original albedo and opacity maps for UV reference |
+| `public/thumbnails/` | Rendered edition previews |
 | `assets/original/` | Source Collada model and matching 4K textures |
-| `scripts/prepare_models.py` | Rebuilds the part-separated GLBs |
+| `tests/` | Unit and browser tests |
 
-Prepared models are included so production builds do not require Python. After changing the source models, regenerate them with:
+Prepared models are included, so builds don't require Python. The scripts that convert the source models (`prepare_models.py`, `prepare_original.py`) are not part of this repository. After producing a new Original model, run `scripts/compress-model.mjs`, which stores its textures as lossless WebP and verifies that no pixel changed.
 
-```sh
-python scripts/prepare_models.py
-python scripts/prepare_original.py
-```
-
-The original-model conversion requires Python's Pillow package. Its image processing only packs source material channels and converts texture orientation; it does not synthesize artwork.
+The share-link format depends on the order of `advancedParts` in `src/catalog.js`. Append new parts to the end.
 
 Older shared builds using grouped selections are migrated to the individual-part format when opened.
 
@@ -91,7 +101,7 @@ The [catalog audit](public/CATALOG-AUDIT.md) records visual corrections across t
 
 ## Vector artwork and shared mapping
 
-All 28 listed editions include [SVG artwork masters](public/artwork-vectors/manifest.json). Artwork and finish maps are baked into reusable charts from the supplied model?s original UV layout. Desktop Original/High artwork uses 4K maps; mobile sizes adapt to limit memory. Each edition retains its distinct material regions and independent artwork finish. SVG artwork remains a reference-based approximation.
+All 28 listed editions include [SVG artwork masters](public/artwork-vectors/manifest.json). Artwork and finish maps are baked into reusable charts from the supplied model's original UV layout. Desktop Original artwork uses 4K maps; mobile sizes adapt to limit memory. Each edition retains its distinct material regions and independent artwork finish. SVG artwork remains a reference-based approximation.
 
 ## Whole-controller appearance
 
@@ -103,4 +113,4 @@ This is an unofficial testing prototype. The project claims no ownership of thir
 
 “Playstation 5 Dualsense” by [AHarmlessPotato](https://sketchfab.com/AHarmlessPotato), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Original model](https://sketchfab.com/3d-models/playstation-5-dualsense-878c1f882808477ab81c2fe86d5a3936). Modifications include grouping and splitting surfaces for independent customization and normalizing root transforms.
 
-An unofficial fan project, unaffiliated with Sony Interactive Entertainment. Controller designs, edition artwork, and trademarks belong to their respective owners. Google Fonts are used with system-font fallbacks.
+An unofficial fan project, unaffiliated with Sony Interactive Entertainment. Controller designs, edition artwork, and trademarks belong to their respective owners. The interface uses [DM Sans](https://github.com/googlefonts/dm-fonts) under the SIL Open Font License, bundled with the app so no fonts load from third parties.

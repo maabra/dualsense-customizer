@@ -1,4 +1,4 @@
-import { recreatedEditions } from './edition-artwork';
+import { recreatedEditions } from './edition-artwork.js';
 export const parts = [
   ['shell', 'Front shell', '◒'], ['touchpad', 'Touchpad', '▱'],
   ['buttons', 'Face buttons', '◈'], ['dpad', 'D-pad', '✚'],
@@ -72,6 +72,8 @@ for(const entry of catalog)if(recreatedEditions.has(entry.id))entry.artwork='rec
 // own coordinated colors; individual-part painting still uses the chosen ink.
 const twoToneColors=new Set(['factory-white','white','black','cosmic','blue','purple','pink','cobalt','volcanic','silver']);
 export function standardPresetId(entry,part){
+  // Factory white is the untouched controller, so every part keeps its own finish.
+  if(['factory-white','white'].includes(entry.id))return defaultId(part)==='black'?'black':entry.id;
   return entry.type==='standard'&&twoToneColors.has(entry.id)&&['trim','sticks','triggers','ps','mute'].includes(parentPart(part))?'black':entry.id;
 }
 export function matchesStandardPreset(state){
