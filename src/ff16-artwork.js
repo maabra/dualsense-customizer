@@ -1,7 +1,7 @@
 // Final Fantasy XVI print, authored as strokes. Positions were measured on Sony's
 // front product photo; the print itself is regular geometry, so every line here is
 // an exact circle, ray or chord instead of a contour thresholded from pixels.
-const GOLD='#b98f6f',BLUE='#74b9d8',LEGEND='#6d7178';
+const GOLD='#b98f6f',BLUE='#74b9d8';
 const TAU=Math.PI*2,rad=degrees=>degrees*Math.PI/180;
 
 export function drawFf16Artwork(ctx,group,w,h,base){
@@ -145,11 +145,6 @@ const windowEdge=[[-.6878,.0555],[-.6005,-.0305],[-.655,-.146],[-.745,.0025]];
 
 function drawShell(ctx){
  for(const side of [-1,1]){ctx.save();ctx.scale(-side,1);drawGrip(ctx);ctx.restore();}
- // Create and Options legends are printed on the shell above their buttons.
- ctx.beginPath();
- for(let i=-1;i<=1;i++)trace(ctx,[[.471,.567+i*.0105],[.495,.567+i*.0105]]);
- for(const a of [-38,0,38])trace(ctx,[[-.482+Math.sin(rad(a))*.012,.556+Math.cos(rad(a))*.008],[-.482+Math.sin(rad(a))*.024,.556+Math.cos(rad(a))*.022]]);
- stroke(ctx,LEGEND,.0026);
 }
 
 function drawGrip(ctx){

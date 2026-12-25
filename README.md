@@ -18,7 +18,7 @@ An interactive 3D playground for mixing DualSense controller parts, colors, and 
 
 - Drag to rotate, right-drag to move, scroll to zoom. Touch uses one finger to rotate and two to move and zoom.
 - Front, rear and perspective views, automatic rotation and five backgrounds.
-- Studio reflections, area lights, clear refractive face buttons and an illuminated light bar with [player colors](https://blog.de.playstation.com/?p=157987).
+- Studio reflections, area lights, glossy face buttons and an illuminated light bar with [player colors](https://blog.de.playstation.com/?p=157987).
 - Two models: Original (36.6 MB) and Low Definition (7.2 MB). The studio suggests one for your device and can remember your choice.
 
 **Keep and share**
@@ -32,11 +32,11 @@ Press `?` in the studio for keyboard shortcuts.
 
 ## Asset status
 
-The default controller uses the supplied model and its original textures. All 28 listed edition entries include reference-based artwork approximations. Wolverine and fifteen other front layouts use photo-derived contours; complex character illustrations and some logos remain simplified. These are not extracted official texture maps. See the asset documentation for per-edition accuracy limits. The catalog does not claim to cover every regional or promotional release.
+The default controller uses the supplied model and its original textures. All 28 listed edition entries include reference-based artwork approximations. Most front layouts use photo-derived contours; complex character illustrations and some logos remain simplified. These are not extracted official texture maps. See the asset documentation for per-edition accuracy limits. The catalog does not claim to cover every regional or promotional release.
 
 Generated part-selector icons are displayed from a transparent 5×5 atlas. The [icon asset notes and exact generation prompt](public/icons/README.md) describe the built-in image-generation step. Controller artwork is drawn in code, not image-generated.
 
-Recreated artwork and independent ink finishes are baked into the supplied model's native UV charts. Shell halves share a continuous layout, while touchpad artwork has its own perspective registration. Clear face-button caps sit above separate symbol inserts. Imported textures use the supplied model's original UV layout. Choosing an edition changes only the selected part; **Use on the whole controller** applies a complete edition.
+Recreated artwork and independent ink finishes are baked into the supplied model's native UV charts. Shell halves share a continuous layout, while touchpad artwork has its own perspective registration. Face symbols are printed on glossy button caps. Imported textures use the supplied model's original UV layout. Choosing an edition changes only the selected part; **Use on the whole controller** applies a complete edition.
 
 Imported textures must match the model's UV layout. Imports remain in the current browser session, including when switching model quality, but are not included in saved designs, share links or undo. See [the asset guide](public/ASSETS.md) for material sets and reference maps.
 

@@ -1,5 +1,5 @@
-import referenceTraces from './reference-traces.json' with {type:'json'};
 import {anniversaryPsLogo} from './anniversary-ps.js';
+import {drawControlLegends} from './control-legends.js';
 import {additionalEditions,catalogPartColor,drawCatalogArtwork,drawTracedArtwork,catalogEditionSurface} from './catalog-artwork.js';
 // Reference-based recreations, not extracted official production maps.
 // A secondary UV set projects the front artwork onto the supplied model's surfaces.
@@ -8,83 +8,51 @@ const neutral = '#24262c';
 export function editionPartColor(entry, part, group) {
   const id=entry.id;
   if(additionalEditions.has(id))return catalogPartColor(id,group,part);
-  if(id.startsWith('wolverine')) {
-    if(group==='ps')return id==='wolverine-yellow'?'#e8bd29':'#b7babf';
-    if(group==='trim'||group==='sticks')return id==='wolverine-yellow'?'#f5c72d':group==='sticks'?'#24262c':'#aeb1b5';
-    return neutral;
-  }
-  if(id==='anniversary')return ['buttons','dpad','sticks','trim','triggers','ps'].includes(group)?'#606875':'#a1a4ad';
-  if(id==='gt')return ['shell','touchpad'].includes(group)?'#e7ebe7':'#202226';
-  if(id.startsWith('astro'))return group==='touchpad'?'#111318':group==='ps'?'#aeb4bc':group==='mute'?'#50565c':'#eef0f6';
-  if(id==='spiderman')return group==='buttons'?'#d8dce1':'#17181d';
-  if(id==='godofwar')return ['shell','rear'].includes(group)?'#35447c':['buttons','dpad','sticks','triggers','create','options'].includes(group)?'#252934':'#dce6ed';
+  // Sampled from Sony's product photos. The microphone button is dark gray on all of them.
+  if(group==='mute')return '#3b3e43';
+  const black={sticks:'#2c2f37',triggers:'#25282f',trim:'#24272e',ps:'#1b1d23',buttons:'#1b1c1e',dpad:'#1b1c1e'};
+  if(id==='wolverine-yellow')return ['trim','sticks'].includes(group)?'#fabf2e':group==='ps'?'#f4b51c':black[group]||'#28292e';
+  if(id==='wolverine-metal')return group==='trim'?'#c6c4bd':group==='ps'?'#a5a49e':black[group]||'#28292e';
+  if(id==='anniversary')return {buttons:'#454c51',dpad:'#4c5357',sticks:'#3b3f42',trim:'#666b73',triggers:'#4d5457',ps:'#606875'}[group]||'#adb1bb';
+  if(id==='gt')return ['shell','touchpad'].includes(group)?'#e7ecee':['create','options'].includes(group)?'#16181f':black[group]||'#202226';
+  if(id.startsWith('astro'))return {touchpad:'#1c1d21',sticks:'#d5d9e4',ps:'#b4b8c4',trim:'#e2e5ee'}[group]||'#eef0f8';
+  if(id==='spiderman')return group==='buttons'?'#d8dce1':black[group]||'#1c1d21';
+  if(id==='godofwar')return {touchpad:'#d6dff5',trim:'#d3dcf2',ps:'#a3aeca',create:'#35447c',options:'#35447c'}[group]||(['shell','rear'].includes(group)?'#35447c':black[group]);
   return null;
 }
 
-function rng(seed=43) {return()=>{seed=(Math.imul(seed,1664525)+1013904223)|0;return(seed>>>0)/4294967296;};}
 function polygon(ctx,points,fill) {ctx.fillStyle=fill;ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill();}
 function line(ctx,points,color,width=3) {ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();}
-function text(ctx,value,x,y,size,color,weight='600',align='center') {ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='middle';ctx.font=`${weight} ${size}px Arial,sans-serif`;ctx.fillText(value,x,y);}
-function slashes(ctx,w,h,color) {
-  const random=rng(31);
-  for(let i=0;i<3;i++) {
-    const sx=w*(.03+i*.19),sy=h*(.82+i*.14),ex=w*(.4+i*.25),ey=h*(-.04+i*.18);
-    const dx=ex-sx,dy=ey-sy,len=Math.hypot(dx,dy),nx=-dy/len,ny=dx/len,half=w*(i===1?.066:.041);
-    const points=[];
-    for(let k=0;k<=25;k++) {const t=k/25,edge=Math.sin(Math.PI*t)*half*(.35+random()*.95);points.push([sx+dx*t+nx*edge,sy+dy*t+ny*edge]);}
-    for(let k=25;k>=0;k--) {const t=k/25,edge=Math.sin(Math.PI*t)*half*(.35+random()*.95);points.push([sx+dx*t-nx*edge,sy+dy*t-ny*edge]);}
-    polygon(ctx,points,color);
-    for(let k=0;k<14;k++){const t=random();line(ctx,[[sx+dx*t+nx*half*1.25,sy+dy*t+ny*half*1.25],[sx+dx*(t+.06)+nx*half,sy+dy*(t+.06)+ny*half]],color,.8+random()*2);}
-  }
-}
 function carbon(ctx,w,h) {
-  ctx.fillStyle='#171a1e';ctx.fillRect(0,0,w,h);
-  for(let y=0;y<h;y+=12)for(let x=0;x<w;x+=24) {
-    const odd=((x/24+y/12)%2)===0;ctx.fillStyle=odd?'#32363b':'#202429';ctx.fillRect(x,y,22,10);
-    ctx.fillStyle=odd?'#40454b':'#2b3036';ctx.fillRect(x+1,y+1,20,1);
+  // 2x2 twill: each row of tows steps one cell sideways.
+  const cell=w/180;
+  ctx.fillStyle='#111214';ctx.fillRect(0,0,w,h);
+  for(let row=0;row*cell<h;row++)for(let x=(row%4-4)*cell;x<w;x+=cell*4) {
+    ctx.fillStyle='#333436';ctx.fillRect(x,row*cell,cell*2,cell);
+    ctx.fillStyle='#4a4b4e';ctx.fillRect(x,row*cell,cell*2,cell*.3);
   }
 }
-function gtMark(ctx,x,y,scale=1) {
-  ctx.save();ctx.translate(x,y);ctx.transform(1,0,-.22,1,0,0);
-  text(ctx,'GT',0,0,54*scale,'#21252a','900');ctx.restore();
-  text(ctx,'GRAN TURISMO',x,y+30*scale,13*scale,'#26292c','700');
-  text(ctx,'THE REAL DRIVING SIMULATOR',x,y+45*scale,6*scale,'#26292c','500');
-}
-function spider(ctx,x,y,scale,color) {
-  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
-  ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(0,0,7,20,0,0,Math.PI*2);ctx.fill();
-  ctx.beginPath();ctx.ellipse(0,-24,5,7,0,0,Math.PI*2);ctx.fill();
-  for(const side of [-1,1])for(let i=0;i<4;i++) {
-    const start=-18+i*12,end=-68+i*43;
-    polygon(ctx,[[side*4,start],[side*33,start-14],[side*(47-i*3),end],[side*(40-i*3),end+2],[side*25,start-5],[side*4,start+5]],color);
-  }
-  ctx.restore();
-}
+function text(ctx,value,x,y,size,color,weight='600',align='center') {ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='middle';ctx.font=`${weight} ${size}px Arial,sans-serif`;ctx.fillText(value,x,y);}
 function faceSymbol(ctx,part,color,w,h) {
-  const cx=w/2,cy=h/2,r=w*.36;ctx.strokeStyle=color;ctx.lineWidth=w*.055;ctx.lineJoin='round';ctx.lineCap='round';
-  if(part==='button-triangle') {line(ctx,[[cx,cy-r],[cx+r*.92,cy+r*.65],[cx-r*.92,cy+r*.65],[cx,cy-r]],color,w*.055);}
+  const cx=w/2,cy=h/2,r=w*.36;ctx.strokeStyle=color;ctx.lineWidth=w*.042;ctx.lineJoin='round';ctx.lineCap='round';
+  if(part==='button-triangle') {line(ctx,[[cx,cy-r],[cx+r*.92,cy+r*.65],[cx-r*.92,cy+r*.65],[cx,cy-r]],color,w*.042);}
   else if(part==='button-square')ctx.strokeRect(cx-r*.72,cy-r*.72,r*1.44,r*1.44);
   else if(part==='button-circle'){ctx.beginPath();ctx.arc(cx,cy,r*.85,0,Math.PI*2);ctx.stroke();}
-  else if(part==='button-cross'){line(ctx,[[cx-r*.72,cy-r*.72],[cx+r*.72,cy+r*.72]],color,w*.055);line(ctx,[[cx+r*.72,cy-r*.72],[cx-r*.72,cy+r*.72]],color,w*.055);}
+  else if(part==='button-cross'){line(ctx,[[cx-r*.72,cy-r*.72],[cx+r*.72,cy+r*.72]],color,w*.042);line(ctx,[[cx+r*.72,cy-r*.72],[cx-r*.72,cy+r*.72]],color,w*.042);}
 }
 
 function standardInk(hex){
  const rgb=hex.slice(1).match(/../g).map(value=>parseInt(value,16)/255);
  return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722>.55?'#858c98':'#bec5cf';
 }
-function faceInk(id,part){
- if(id==='anniversary')return {'button-triangle':'#45b8a5','button-circle':'#e86b74','button-cross':'#76a3df','button-square':'#d48fba'}[part];
- if(id.startsWith('wolverine'))return id==='wolverine-metal'?'#b4b4b5':'#e1b62c';
- if(id.startsWith('astro'))return '#4bacc4';
- if(id.startsWith('gta'))return id==='gta-white'?'#b18baa':'#b47d9f';
- if(id==='genshin')return '#b79e6c';
- if(id==='monsterhunter')return '#d7c9d1';
- if(id==='gow20')return '#ad2334';
- if(id==='iconblue')return '#b8e6fa';
- if(id==='yotei-gold')return '#b8953d';
- if(id==='spiderman')return '#6c747f';
- return additionalEditions.has(id)?(['lisa','marathon','yotei-black','gta-white'].includes(id)?'#747a83':'#74767e'):'#d8dce0';
+const inkColors={genshin:'#b99a52',monsterhunter:'#ecc9c9',gow20:'#bb0f1c',iconblue:'#c4e2fb','yotei-gold':'#b98b32','yotei-black':'#26272b',spiderman:'#6c747f','wolverine-yellow':'#f3bb33','wolverine-metal':'#b5b2ab',astro:'#3aa9cf','astro-joyful':'#3aa9cf','gta-white':'#e06bb0','gta-black':'#d56fae',fortnite:'#5b83ad',marathon:'#a9adbb',lisa:'#9598c0',camo:'#8d8c90'};
+/** Print color of the face symbols, D-pad arrows and Create/Options legends. */
+export function controlInk(id,part){
+ if(id==='anniversary')return {'button-triangle':'#3fc0a2','button-circle':'#e8697a','button-cross':'#5f97dd','button-square':'#d79bd0'}[part]||'#d5d8dc';
+ return inkColors[id]||'#7e7f84';
 }
+/** Legends sit on the shell, so white shells with black controls need their own gray. */
+const legendInk=id=>({gt:'#8a8e92',anniversary:'#5b6067','007':'#6b5433',marathon:'#a9adbb',godofwar:'#b9c1dc',camo:'#d8d6d9',fortnite:'#4d9fd6','gta-white':'#7d828c',gow20:'#8a8f92'}[id]||controlInk(id));
 export function createControlCanvas(hex,part,group,detail='low') {
   const canvas=document.createElement('canvas');canvas.width=canvas.height=detail==='low'||detail.endsWith('-mobile')?512:1024;
   const ctx=canvas.getContext('2d'),w=canvas.width;
@@ -93,7 +61,7 @@ export function createControlCanvas(hex,part,group,detail='low') {
   if(group==='buttons')faceSymbol(ctx,part,ink,w,w);
   else{
     ctx.translate(w/2,w/2);ctx.rotate({'dpad-up':0,'dpad-right':Math.PI/2,'dpad-down':Math.PI,'dpad-left':-Math.PI/2}[part]);ctx.scale(w/256,w/256);
-    polygon(ctx,[[-18,-7],[18,-7],[0,-25]],ink);
+    polygon(ctx,[[-30,1],[30,1],[0,-30]],ink);
   }
   return canvas;
 }
@@ -107,33 +75,10 @@ function drawAstroArtwork(ctx,id,group,w,h){
     ctx.fillStyle=color;
     for(const [x,y,r]of joyfulEyeDots[index]){ctx.beginPath();ctx.arc(x*w,y*h,r*w,0,Math.PI*2);ctx.fill();}
    }
-  }else{
-   // The first edition uses the same face plate with round open eyes.
-   for(const cx of [.325,.675])for(let row=-8;row<=8;row++)for(let col=-8;col<=8;col++){
-    const x=col*.0225,y=row*.041;if((x/.145)**2+(y/.265)**2>1)continue;
-    ctx.fillStyle=(x/.121)**2+(y/.223)**2<1?'#06a4db':'#151746';
-    ctx.beginPath();ctx.arc((cx+x)*w,(.46+y)*h,w*.0073,0,Math.PI*2);ctx.fill();
-   }
-  }
+  }else drawTracedArtwork(ctx,id,group,w,h);
   return;
  }
- if(group!=='shell')return;
- // One continuous, curved blue inlay per grip. The white shell is left
- // uninterrupted around the controls; no flat-ended lower-grip rectangles.
- ctx.save();ctx.translate(w/2,h*.65/1.3);ctx.scale(w/2,-h/1.3);
- for(const side of [-1,1]){
-  ctx.save();ctx.scale(side,1);ctx.fillStyle='#0953cf';
-  ctx.beginPath();ctx.moveTo(.858,.317);
-  ctx.bezierCurveTo(.852,.189,.835,.104,.782,.017);
-  ctx.bezierCurveTo(.740,-.042,.701,-.074,.700,-.171);
-  ctx.bezierCurveTo(.696,-.304,.768,-.474,.826,-.593);
-  ctx.bezierCurveTo(.842,-.626,.899,-.584,.930,-.508);
-  ctx.bezierCurveTo(.970,-.411,.978,-.224,.962,-.103);
-  ctx.bezierCurveTo(.946,.065,.901,.235,.858,.317);ctx.closePath();ctx.fill();
-  ctx.strokeStyle='#0953cf';ctx.lineWidth=.0024;ctx.beginPath();ctx.moveTo(.858,.317);ctx.bezierCurveTo(.848,.41,.825,.51,.804,.58);ctx.stroke();
-  ctx.restore();
- }
- ctx.restore();
+ if(group==='shell')drawTracedArtwork(ctx,id,group,w,h);
 }
 
 export function createEditionCanvas(id,part,group,detail='low') {
@@ -147,52 +92,44 @@ export function createEditionCanvas(id,part,group,detail='low') {
     canvas.height=button?canvas.width:Math.round(canvas.width*(touch?552/1024:998/1536));
   }
   const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
-  const metal=id==='wolverine-metal',wolverine=id.startsWith('wolverine');
-  let base='#b5b5ae';
-  if(wolverine)base=group==='trim'?(metal?'#b6b9bd':'#f5c72d'):neutral;
-  if(id==='gt')base=['trim','rear','buttons','dpad'].includes(group)?'#1e2226':'#ecede9';
-  if(id.startsWith('astro'))base=touch?'#111318':'#eef0f6';
-  if(id==='spiderman')base=group==='buttons'?'#dfe2e8':'#17181d';
-  if(id==='godofwar')base=['shell','rear'].includes(group)?'#35447c':['buttons','dpad'].includes(group)?'#252934':'#dee8ef';
-  if(id==='anniversary')base=['buttons','dpad','ps','trim'].includes(group)?'#606875':'#a1a4ad';
-  if(additionalEditions.has(id))base=catalogPartColor(id,group,part);
+  const base=editionPartColor({id},part,group);
   // Keep the Anniversary PS emblem transparent so the model's substrate remains visible.
   if(group!=='ps'||id!=='anniversary'){ctx.fillStyle=base;ctx.fillRect(0,0,w,h);}
   if(group==='buttons') {
-    faceSymbol(ctx,part,faceInk(id,part),w,h);return canvas;
+    faceSymbol(ctx,part,controlInk(id,part),w,h);return canvas;
   }
   if(group==='dpad') {
-    if(wolverine) {
-      ctx.save();ctx.translate(w/2,h/2);ctx.rotate({'dpad-up':0,'dpad-right':Math.PI/2,'dpad-down':Math.PI,'dpad-left':-Math.PI/2}[part]);ctx.scale(w/256,h/256);
-      polygon(ctx,[[-18,-7],[18,-7],[0,-25]],metal?'#b8b9bb':'#e5bd35');ctx.restore();
-    }
-    if(id.startsWith('astro')) {
-      const angle={'dpad-up':0,'dpad-right':Math.PI/2,'dpad-down':Math.PI,'dpad-left':-Math.PI/2}[part];
-      ctx.save();ctx.translate(w/2,h/2);ctx.rotate(angle);ctx.scale(w/256,h/256);polygon(ctx,[[-15,-9],[15,-9],[0,-26]],'#4bacc4');ctx.restore();
-    }
-    if(!wolverine&&!id.startsWith('astro')) {
-      ctx.save();ctx.translate(w/2,h/2);ctx.rotate({'dpad-up':0,'dpad-right':Math.PI/2,'dpad-down':Math.PI,'dpad-left':-Math.PI/2}[part]);ctx.scale(w/256,h/256);
-      // The FF XVI arrows are printed noticeably larger than the default ones.
-      if(id==='ff16'){ctx.translate(0,13);ctx.scale(1.7,1.7);}
-      polygon(ctx,[[-18,-7],[18,-7],[0,-25]],id==='genshin'?'#b79e6c':id==='iconblue'?'#b8e6fa':id==='monsterhunter'?'#d7c9d1':id==='gow20'?'#ad2334':id==='yotei-gold'?'#b8953d':id.startsWith('gta')?(id==='gta-white'?'#b8a4bb':'#b285a3'):id==='fortnite'?'#60869c':'#90949c');ctx.restore();
-    }
+    ctx.save();ctx.translate(w/2,h/2);ctx.rotate({'dpad-up':0,'dpad-right':Math.PI/2,'dpad-down':Math.PI,'dpad-left':-Math.PI/2}[part]);ctx.scale(w/256,h/256);
+    polygon(ctx,[[-30,1],[30,1],[0,-30]],controlInk(id,part));ctx.restore();
     return canvas;
   }
   if(part==='ps') {
     if(id!=='anniversary')return null;
     anniversaryPsLogo(ctx,w,h);return canvas;
   }
-  if(id.startsWith('astro')&&['shell','touchpad','trim'].includes(group)){drawAstroArtwork(ctx,id,group,w,h);return canvas;}
+  drawPrint(ctx,id,group,w,h);
+  if(group==='shell')drawControlLegends(ctx,w,h,legendInk(id));
+  return canvas;
+}
+
+function drawPrint(ctx,id,group,w,h) {
+  // The center piece wraps under both handles and shows on the back as a rounded tip.
+  if(group==='rear') {
+    ctx.fillStyle=editionPartColor({id},'trim','trim');
+    for(const side of [-1,1]){ctx.beginPath();ctx.ellipse(w*(.5+side*.41),h*.9615,w*.057,h*.075,side*.65,0,Math.PI*2);ctx.fill();}
+  }
+  const touch=group==='touchpad';
+  if(id.startsWith('astro')&&group!=='rear'){drawAstroArtwork(ctx,id,group,w,h);return;}
   if(id==='gt'&&touch) {
     // Rebuild the pad's simple printed geometry as clean vectors. Photograph
     // thresholds lose the red ink and turn the hood fasteners into noisy blobs.
     ctx.fillStyle='#222529';ctx.fillRect(w*.325,0,w*.16,h);ctx.fillRect(w*.516,0,w*.16,h);
-    ctx.strokeStyle='#c92b40';ctx.lineWidth=w*.0035;ctx.beginPath();ctx.ellipse(w*.819,h*.206,w*.0435,h*.0806,0,0,Math.PI*2);ctx.stroke();
-    text(ctx,'E',w*.819,h*.206,h*.125,'#c92b40','700');
+    ctx.strokeStyle='#c92b40';ctx.lineWidth=w*.0035;ctx.beginPath();ctx.ellipse(w*.818,h*.19,w*.0435,h*.0806,0,0,Math.PI*2);ctx.stroke();
+    text(ctx,'E',w*.818,h*.19,h*.125,'#c92b40','700');
     polygon(ctx,[[w*.838,h*.345],[w*.893,h*.219],[w*.931,h*.359]],'#286eb2');
     polygon(ctx,[[w*.895,h*.24],[w*.875,h*.31],[w*.894,h*.305],[w*.883,h*.35],[w*.914,h*.285],[w*.897,h*.295]],'#ca293c');
     for(const x of [.18,.82]) {
-      ctx.save();ctx.translate(w*x,h*.79);ctx.scale(w,h);
+      ctx.save();ctx.translate(w*x,h*.757);ctx.scale(w,h*.82);
       ctx.beginPath();ctx.moveTo(-.027,-.105);ctx.bezierCurveTo(-.029,-.165,.029,-.165,.027,-.105);ctx.lineTo(.038,.08);ctx.bezierCurveTo(.041,.16,-.041,.16,-.038,.08);ctx.closePath();
       ctx.fillStyle='#777d80';ctx.fill();ctx.strokeStyle='#32383b';ctx.lineWidth=.003;ctx.stroke();
       ctx.beginPath();ctx.moveTo(-.014,-.09);ctx.bezierCurveTo(-.014,-.13,.014,-.13,.014,-.09);ctx.lineTo(.02,.06);ctx.bezierCurveTo(.021,.12,-.021,.12,-.02,.06);ctx.closePath();ctx.stroke();
@@ -200,94 +137,25 @@ export function createEditionCanvas(id,part,group,detail='low') {
       ctx.fillStyle='#343a3d';for(const side of [-1,1])for(const y of [-.085,.015,.10]){ctx.beginPath();ctx.ellipse(side*.027,y,.003,.0055,0,0,Math.PI*2);ctx.fill();}
       ctx.restore();
     }
-    return canvas;
+    return;
   }
-  if(additionalEditions.has(id)) {drawCatalogArtwork(ctx,id,group,w,h);return canvas;}
-  if(!id.startsWith('astro')&&drawTracedArtwork(ctx,id,group,w,h))return canvas;
-  if(group==='rear') {
-    // Factory lettering already exists in the original texture/normal set.
-    // A second planar label would duplicate it and stretch across the top bevel.
-    if(wolverine)for(const side of [-1,1]) {
-      ctx.save();if(side>0){ctx.translate(w,0);ctx.scale(-1,1);}
-      polygon(ctx,[[0,h*.69],[w*.21,h*.72],[w*.27,h],[0,h]],metal?'#b7babf':'#e8bd29');ctx.restore();
-    }
-    if(id==='gt') {
-      ctx.save();ctx.translate(w*.5,h*.32);ctx.transform(1,0,-.22,1,0,0);
-      text(ctx,'GT',0,0,w*.045,'#b1b5ba','900');ctx.restore();
-    }
-    // Keep unknown regulatory text and serial numbers out of the recreation.
-    if(id.startsWith('astro')) {
-      ctx.fillStyle='#b2bbc5';ctx.beginPath();ctx.roundRect(w*.455,h*.27,w*.09,h*.09,w*.018);ctx.fill();
-      ctx.strokeStyle='#b2bbc5';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(w*.5,h*.27);ctx.lineTo(w*.5,h*.24);ctx.stroke();
-      ctx.fillStyle=base;for(const x of [.482,.518]){ctx.beginPath();ctx.arc(w*x,h*.31,w*.008,0,Math.PI*2);ctx.fill();}
-    }
-    return canvas;
+  if(additionalEditions.has(id)) {drawCatalogArtwork(ctx,id,group,w,h);return;}
+  if(id==='gt'&&group==='trim') {
+    carbon(ctx,w,h);
+    // Bright collars frame both sticks.
+    ctx.strokeStyle='#b4b7b9';ctx.lineWidth=w*.0055;
+    for(const side of [-1,1]){ctx.beginPath();ctx.arc(w*(.5+side*.1585),h*.5,w*.0635,0,Math.PI*2);ctx.stroke();}
+    return;
   }
-  if(wolverine) {
-    const ink=metal?'#c9cacc':'#f7cb33';
-    if(touch||group==='shell') {
-      const project=([x,y])=>touch?[(x+.405)/.81*w,(.642-y)/.437*h]:[(x+1)/2*w,(.65-y)/1.3*h];
-      ctx.save();
-      for(const path of referenceTraces.scratches)polygon(ctx,path.map(project),'#55565b');
-      for(const path of referenceTraces.claws)polygon(ctx,path.map(project),ink);
-      ctx.restore();
-      if(group==='shell') {
-        // Create/Options legends sit on the shell, above their separate buttons.
-        for(let i=-1;i<=1;i++)line(ctx,[project([.452,.565+i*.011]),project([.482,.565+i*.011])],ink,w*.0014);
-        for(const a of [-.7,0,.7])line(ctx,[project([-.467+Math.sin(a)*.034,.565+Math.cos(a)*.016]),project([-.467+Math.sin(a)*.045,.565+Math.cos(a)*.031])],ink,w*.0014);
-      }
-      return canvas;
-    }
-    if(touch)slashes(ctx,w,h,ink);
-    if(group==='shell') {
-      const random=rng(122);
-      ctx.save();ctx.beginPath();ctx.rect(0,0,w*.28,h*.31);ctx.rect(w*.8,h*.43,w*.2,h*.48);ctx.clip();
-      for(let i=0;i<150;i++) {const x=random()*w,y=random()*h;line(ctx,[[x,y],[x+w*.12,y-h*.14]],i%2?'#44464b':'#33353b',1+random()*3);}
-      ctx.restore();ctx.save();ctx.beginPath();ctx.rect(w*.02,h*.2,w*.31,h*.66);ctx.clip();
-      ctx.translate(w*.055,h*.23);slashes(ctx,w*.38,h*.56,ink);ctx.restore();
-    }
+  if(drawTracedArtwork(ctx,id,group,w,h)||group!=='rear')return;
+  // Factory lettering already exists in the original texture/normal set.
+  // A second planar label would duplicate it and stretch across the top bevel.
+  // Keep unknown regulatory text and serial numbers out of the recreation.
+  if(id.startsWith('astro')) {
+    ctx.fillStyle='#b2bbc5';ctx.beginPath();ctx.roundRect(w*.455,h*.27,w*.09,h*.09,w*.018);ctx.fill();
+    ctx.strokeStyle='#b2bbc5';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(w*.5,h*.27);ctx.lineTo(w*.5,h*.24);ctx.stroke();
+    ctx.fillStyle=editionPartColor({id},'rear-left','rear');for(const x of [.482,.518]){ctx.beginPath();ctx.arc(w*x,h*.31,w*.008,0,Math.PI*2);ctx.fill();}
   }
-  if(id==='gt') {
-    if(group==='trim')carbon(ctx,w,h);
-    if(touch) {
-      ctx.fillStyle='#1b1f23';ctx.fillRect(w*.36,0,w*.28,h);ctx.fillStyle='#eceeea';ctx.fillRect(w*.49,0,w*.018,h);
-      text(ctx,'E',w*.82,h*.18,h*.1,'#c93042');ctx.strokeStyle='#c93042';ctx.lineWidth=2;ctx.beginPath();ctx.arc(w*.82,h*.18,h*.065,0,Math.PI*2);ctx.stroke();
-      polygon(ctx,[[w*.85,h*.33],[w*.89,h*.23],[w*.93,h*.33]],'#286db5');
-      for(const x of [.13,.87]){ctx.strokeStyle='#777e80';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(w*x,h*.81,w*.022,h*.085,0,0,Math.PI*2);ctx.stroke();}
-    }
-    if(group==='shell') {
-      gtMark(ctx,w*.162,h*.45,.8);
-      ctx.strokeStyle='#202428';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(w*.15,h*.6,w*.055,h*.085,0,0,Math.PI*2);ctx.stroke();
-      text(ctx,'30',w*.15,h*.6,h*.12,'#121619','900');
-      text(ctx,'POLYPHONY',w*.15,h*.71,h*.014,'#303438');text(ctx,'DIGITAL',w*.15,h*.731,h*.018,'#303438','700');
-      ctx.save();ctx.translate(w*.85,h*.61);ctx.rotate(-.26);ctx.strokeStyle='#24282b';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(0,0,w*.035,h*.065,0,0,Math.PI*2);ctx.stroke();text(ctx,'GT',0,0,h*.055,'#202429','900');ctx.restore();
-      ctx.save();ctx.translate(w*.81,h*.75);ctx.rotate(1.2);text(ctx,'THE DRIVE OF YOUR LIFE',0,0,h*.014,'#23272b','700');ctx.restore();
-    }
-  }
-  if(id==='spiderman') {
-    if(touch)spider(ctx,w*.5,h*.48,h*.004,'#f1f1f3');
-    if(group==='shell') {
-      ctx.fillStyle='#bd2038';ctx.fillRect(w*.73,0,w*.27,h);
-      const random=rng(882);ctx.save();ctx.beginPath();ctx.rect(w*.62,0,w*.38,h);ctx.clip();
-      for(let i=0;i<48;i++) {
-        const y=random()*h,x=w*(.67+random()*.14),length=w*(.08+random()*.19);
-        ctx.strokeStyle='#111318';ctx.lineWidth=3+random()*13;ctx.beginPath();ctx.moveTo(x,y);ctx.bezierCurveTo(x+length*.25,y-h*.035,x+length*.8,y+h*.04,x+length,y-h*.1);ctx.stroke();
-      }
-      ctx.restore();
-    }
-  }
-  if(id==='godofwar') {
-    if(group==='shell') {
-      for(const side of [-1,1]){const x=side<0?0:w*.82;polygon(ctx,[[x,h*.48],[x+w*.18,h*.57],[x+w*.18,h],[x,h]],'#29476a');}
-    }
-    if(touch) {
-      ctx.strokeStyle='#809bb4';ctx.lineWidth=3;ctx.beginPath();ctx.arc(w*.5,h*.48,h*.34,0,Math.PI*2);ctx.stroke();
-      polygon(ctx,[[w*.29,h*.62],[w*.28,h*.36],[w*.35,h*.2],[w*.38,h*.34],[w*.43,h*.27],[w*.46,h*.39],[w*.53,h*.43],[w*.49,h*.54],[w*.39,h*.5],[w*.37,h*.65]],'#486786');
-      polygon(ctx,[[w*.55,h*.65],[w*.53,h*.37],[w*.58,h*.31],[w*.62,h*.34],[w*.64,h*.27],[w*.7,h*.35],[w*.72,h*.44],[w*.7,h*.58]],'#486786');
-      ctx.fillStyle='#e2ecf3';ctx.beginPath();ctx.arc(w*.62,h*.4,4,0,Math.PI*2);ctx.fill();
-    }
-  }
-  return canvas;
 }
 
 export function artworkUVs(geometry,group) {
@@ -309,14 +177,14 @@ export function editionSurface(id,group) {
   const catalogSurface=catalogEditionSurface(id,group);if(catalogSurface)return catalogSurface;
   if(group==='sticks')return {roughness:.88,metalness:0,clearcoat:0};
   if(group==='buttons'||group==='dpad')return {roughness:.25,metalness:0,clearcoat:.35};
-  if(id==='007'&&['shell','rear'].includes(group))return {roughness:.34,metalness:.72,clearcoat:.18};
+  if(id==='007'&&['shell','rear'].includes(group))return {roughness:.36,metalness:.4,clearcoat:.2};
   if(id==='yotei-gold')return {roughness:group==='rear'?.72:group==='trim'?.52:.56,metalness:0,clearcoat:.04};
-  if(id==='lisa'&&['shell','trim','rear'].includes(group))return {roughness:.13,metalness:.18,clearcoat:1};
+  if(id==='lisa'&&['shell','trim','rear'].includes(group))return {roughness:.34,metalness:.05,clearcoat:.6};
   if(id==='lastofus'&&['shell','trim','rear'].includes(group))return {roughness:.92,metalness:0,clearcoat:0};
   if(id==='monsterhunter'&&['shell','rear'].includes(group))return {roughness:.32,metalness:.45,clearcoat:.4};
   if(id==='genshin')return {roughness:.53,metalness:0,clearcoat:.06};
   if(id==='gow20')return {roughness:.64,metalness:0,clearcoat:.02};
-  if(id==='iconblue')return {roughness:group==='trim'?.45:.63,metalness:0,clearcoat:.05};
+  if(id==='iconblue')return {roughness:group==='trim'?.4:.48,metalness:.12,clearcoat:.12};
   if(group==='rear')return {roughness:.72,metalness:0,clearcoat:0};
   if(id.startsWith('astro'))return {roughness:group==='rear'?.68:group==='touchpad'?.34:group==='trim'?.48:.42,metalness:0,clearcoat:group==='rear'?.03:.15};
   if(group==='touchpad')return {roughness:.56,metalness:0,clearcoat:.08};
@@ -329,6 +197,6 @@ export function editionSurface(id,group) {
   if(id==='anniversary')return {roughness:.68,metalness:0,clearcoat:.025};
   if(id==='camo')return {roughness:.75,metalness:0,clearcoat:0};
   if(id==='marathon')return {roughness:.62,metalness:0,clearcoat:.03};
-  if(id==='wolverine-metal'&&group==='trim')return {roughness:.34,metalness:.7,clearcoat:.15};
+  if(id==='wolverine-metal'&&group==='trim')return {roughness:.38,metalness:.35,clearcoat:.15};
   return {roughness:.53,metalness:0,clearcoat:.12};
 }

@@ -27,17 +27,30 @@ const THUMBNAIL={direction:[.16,.2,1],tilt:[0,0,0],distance:3.05};
 // A portrait frame widens the lens so the full controller stays in view.
 const fieldOfView=aspect=>Math.min(75,THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(33)/2)/Math.min(aspect,1))));
 
+// Khronos PBR Neutral with a third of its black offset, which crushed dark plastics to navy.
+// Midtones keep their catalog color; only bright highlights roll off.
+THREE.ShaderChunk.tonemapping_pars_fragment=THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }',`vec3 CustomToneMapping( vec3 color ) {
+  color *= toneMappingExposure;
+  float darkest = min( color.r, min( color.g, color.b ) );
+  color -= darkest < .024 ? darkest - 20.83 * darkest * darkest : .012;
+  float peak = max( color.r, max( color.g, color.b ) );
+  if ( peak < .72 ) return color;
+  float newPeak = 1. - .0784 / ( peak - .44 );
+  color *= newPeak / peak;
+  return mix( color, vec3( newPeak ), 1. - 1. / ( .15 * ( peak - newPeak ) + 1. ) );
+}`);
+
 export function createStudio(container, report) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(33, 1, .01, 100);
   camera.position.set(0, .55, 4.9);
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.transmissionResolutionScale=matchMedia('(max-width:760px)').matches ? .5 : 1;
   renderer.setClearColor(0, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = .95;
+  // A filmic curve turned gold olive and yellow green, so paint uses the shoulder below instead.
+  renderer.toneMapping = THREE.CustomToneMapping;
+  renderer.toneMappingExposure = .8;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.VSMShadowMap;
   renderer.shadowMap.autoUpdate = false;
@@ -78,14 +91,14 @@ export function createStudio(container, report) {
     const pmrem = new THREE.PMREMGenerator(renderer);
     // Large photographic softboxes give plastic broad highlights and metal crisp reflections.
     const room = new THREE.Scene();
-    const enclosure = new THREE.Mesh(new THREE.BoxGeometry(20,16,20),new THREE.MeshBasicMaterial({color:0x15171b,side:THREE.BackSide}));
+    const enclosure = new THREE.Mesh(new THREE.BoxGeometry(20,16,20),new THREE.MeshBasicMaterial({color:0x18181a,side:THREE.BackSide}));
     room.add(enclosure);
     function softbox(x,y,z,w,h,color,intensity) {
       const panel=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(color).multiplyScalar(intensity)}));
       panel.position.set(x,y,z);panel.lookAt(0,0,0);room.add(panel);
     }
-    softbox(-3,4,4,4,5,0xf4f7ff,5);
-    softbox(4,1,3,1.5,5,0xddeaff,3);
+    softbox(-3,4,4,4,5,0xfaf9f8,5);
+    softbox(4,1,3,1.5,5,0xf3f5fb,3);
     softbox(0,4,-3,5,1.5,0xffffff,5);
     softbox(-4,-1,0,1,3,0xffffff,1.2);
     environment?.dispose();
@@ -98,11 +111,15 @@ export function createStudio(container, report) {
   function area(x,y,z,w,h,color,intensity) {
     const light=new THREE.RectAreaLight(color,intensity,w,h);light.position.set(x,y,z);light.lookAt(0,0,0);scene.add(light);
   }
-  area(-3,4,4,4,5,0xf4f7ff,4);
-  area(4,1,3,2,4,0xddeaff,1.8);
+  area(-3,4,4,4,5,0xfaf9f8,4);
+  area(4,1,3,2,4,0xf3f5fb,1.8);
   area(0,4,-3,4,2,0xffffff,4);
-  scene.add(new THREE.HemisphereLight(0xdce7f2,0x171c28,.45));
-  const key = new THREE.DirectionalLight(0xf5f8ff,1.1);key.position.set(-3,6,3);
+  // A low front fill keeps the print on the grips readable, as in product photos.
+  area(0,-3.2,4.5,6,3,0xfaf9f8,2.2);
+  // The rear carries logos too, and only the rim light reached it.
+  area(0,1.5,-5,6,4,0xfaf9f8,2.4);
+  scene.add(new THREE.HemisphereLight(0xeceeef,0x4c4c4e,.6));
+  const key = new THREE.DirectionalLight(0xfbfaf8,1.1);key.position.set(-3,6,3);
   const mobile=container.clientWidth<700;
   key.castShadow=true;key.shadow.mapSize.set(mobile?512:1024,mobile?512:1024);key.shadow.camera.left=-2.2;key.shadow.camera.right=2.2;
   key.shadow.camera.top=2.2;key.shadow.camera.bottom=-2.2;key.shadow.camera.near=.1;key.shadow.camera.far=15;
@@ -114,7 +131,7 @@ export function createStudio(container, report) {
   // Local light spill follows the controller and is naturally occluded from the rear.
   const barLights=[];
   for(const x of [-.405,.405]) {
-    const lamp=new THREE.PointLight(0x0072ff,.045,.65,2);lamp.position.set(x,.42,.36);pivot.add(lamp);barLights.push(lamp);
+    const lamp=new THREE.PointLight(0x0072ff,.022,.65,2);lamp.position.set(x,.42,.36);pivot.add(lamp);barLights.push(lamp);
   }
   const glowCanvas=document.createElement('canvas');glowCanvas.width=glowCanvas.height=64;
   const glowContext=glowCanvas.getContext('2d');const glowGradient=glowContext.createRadialGradient(32,32,0,32,32,32);
@@ -122,7 +139,7 @@ export function createStudio(container, report) {
   glowContext.fillStyle=glowGradient;glowContext.fillRect(0,0,64,64);
   const glowMap=new THREE.CanvasTexture(glowCanvas),barHalos=[];
   for(const side of [-1,1])for(const y of [.29,.4,.51]) {
-    const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowMap,color:0x0072ff,blending:THREE.AdditiveBlending,transparent:true,opacity:.16,depthWrite:false,toneMapped:false}));
+    const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowMap,color:0x0072ff,blending:THREE.AdditiveBlending,transparent:true,opacity:.09,depthWrite:false,toneMapped:false}));
     halo.position.set(side*(.35+(y-.29)*.24),y,.325);halo.scale.set(.15,.21,1);pivot.add(halo);barHalos.push(halo);
   }
   const loader = new GLTFLoader();
@@ -307,7 +324,6 @@ export function createStudio(container, report) {
     if(!w||!h)return;
     renderer.setSize(w,h); camera.aspect = w / h;
     camera.fov=fieldOfView(camera.aspect);
-    renderer.transmissionResolutionScale=w<600 ? .5 : 1;
     camera.updateProjectionMatrix();
     // Resizing clears the canvas. Draw now so dragging the drawer never flashes.
     render();

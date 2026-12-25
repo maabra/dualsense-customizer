@@ -72,7 +72,7 @@ export function preparePartMaterial(obj) {
     shader.fragmentShader = 'uniform float studioHyperpop;\nvarying float vStudioHeight;\nuniform vec3 studioTint;\nuniform float studioBlend;\nuniform sampler2D studioArtwork;\nuniform float studioArtworkEnabled;\nvarying vec2 vEditionUV;\nvarying float vEditionFacing;\n' + shader.fragmentShader;
     shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
       #include <map_fragment>
-      ${['buttons','dpad'].includes(group)?'diffuseColor.a=1.0;':''}
+      ${['buttons','dpad','ps'].includes(group)?'diffuseColor.a=1.0;':''}
       // Normal and roughness maps retain molded detail without baking
       // the source controller's albedo into replacement paint colors.
       float detail = 1.0;
@@ -174,7 +174,8 @@ export function applySelection(obj,selection,upload,artworkFor) {
   const factoryWhite=['factory-white','white'].includes(selection.id);
   const native = factoryWhite || selection.id === defaultId(part);
   const group=parentPart(part),appearance=entry||{id:'custom:'+selection.hex,hex:selection.hex,type:'standard'};
-  const artwork=upload||factoryWhite?null:artworkFor(appearance,part,group);
+  // Original parts keep their own textures, except the button caps, which carry the symbols.
+  const artwork=upload||factoryWhite&&!isControl(group)?null:artworkFor(appearance,part,group);
   m.userData.hyperpop.value=!upload&&['techno','remix','rhythm'].includes(selection.id)?1:0;
   m.userData.artwork.value=artwork||emptyArtwork;m.userData.artworkEnabled.value=artwork?1:0;
   m.userData.surface.value=artwork?.userData.surface||emptyArtwork;
@@ -229,17 +230,22 @@ export function applySelection(obj,selection,upload,artworkFor) {
   if(group==='buttons'||group==='dpad'){
     m.transparent=false;m.opacity=1;m.depthWrite=true;
     if(m.userData.clearCap){
-      // Smooth clear polymer, with symbols and color on the insert below.
-      // Transmission uses the opaque insert pass instead of alpha sorting.
-      m.map=null;m.color.set('#ffffff');m.roughnessMap=null;m.metalnessMap=null;
-      m.userData.tint.value.set('#ffffff');m.userData.blend.value=0;
-      m.userData.artworkEnabled.value=0;m.userData.surfaceEnabled.value=0;
-      m.transmission=1;m.thickness=.014;m.ior=1.49;
-      m.attenuationColor.set('#f4f8ff');m.attenuationDistance=.6;
-      m.roughness={matte:.5,satin:.2,gloss:.02,metallic:.1}[selection.finish]||.035;
-      m.metalness=0;m.clearcoat=1;m.clearcoatRoughness=.025;m.iridescence=0;
+      // Smooth glossy cap. The symbol is printed on it directly: looking through a
+      // refractive cap samples a blurred copy of the scene and washes the ink out.
+      m.map=null;m.roughnessMap=null;m.metalnessMap=null;
+      m.metalness=0;m.iridescence=0;
       m.normalScale.copy(m.userData.originalNormalScale).multiplyScalar(.04);
-    }else{m.transmission=0;}
+      m.transmission=upload?1:0;
+      if(upload){
+        // An imported texture sits on the insert below, so it keeps a clear cap.
+        m.color.set('#ffffff');m.userData.tint.value.set('#ffffff');m.userData.blend.value=0;
+        m.thickness=.014;m.ior=1.49;m.attenuationColor.set('#f4f8ff');m.attenuationDistance=.6;
+        m.roughness=.035;m.clearcoat=1;m.clearcoatRoughness=.025;
+      }else{
+        m.roughness={matte:.6,satin:.35,gloss:.08,metallic:.2}[selection.finish]||.3;
+        m.clearcoat=.5;m.clearcoatRoughness=.2;
+      }
+    }
   }
   m.needsUpdate=true;
 }

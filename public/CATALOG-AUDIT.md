@@ -47,3 +47,12 @@ FF XVI uses continuous vector geometry for the central seal, crystal wireframes,
 Marathon, Death Stranding 2, LISA, Yotei Black and Gray Camouflage now use 3840-pixel manufacturer reference renders. LeBron uses a larger frontal product reference; Helldivers uses a clean frontal render registered to the existing plate. Astro grip panels are reference-traced and both eye patterns have been revised. All catalog contours retain small counters and sharp corners instead of midpoint smoothing. Gray Camouflage extraction suppresses photographed surface grain, leaving the supplied normal map responsible for plastic texture.
 
 Artwork plates are baked to the original model UV charts, with edition finish maps preserved. Touchpads use independent perspective registration from their physical boundaries. FF XVI's geometric linework is authored as continuous vectors, while The Last of Us uses the later full-resolution product reference set. Mobile control canvases retain square proportions.
+
+## Photo comparison pass
+
+Every edition was rendered on the Low Definition model and compared side by side with product photos; a sample was also checked on Original. Paint, control, symbol and ink colors were resampled from the photos. The renderer now uses a neutral tone curve, because the former filmic curve turned gold olive and yellow green and crushed black plastic to navy.
+
+- Print retraced: Wolverine, Death Stranding 2, Monster Hunter Wilds, Genshin Impact, 007, Marathon, Fortnite, Yōtei, GTA VI, Astro Bot, LISA and The Last of Us.
+- Rear print retraced or added: 007, Genshin Impact, LISA, Death Stranding 2, God of War 20th Anniversary, Icon Blue, Gran Turismo, The Last of Us, Marathon and Yōtei. Wolverine's rear shows only the rounded handle tips, as on the product.
+- All editions have the Create and Options legends and full-size directional arrows.
+- Hogwarts Legacy, LeBron James, Helldivers 2 and Spider-Man 2 were compared only with smaller or angled photos and needed color changes at most. Concord had no reachable front photo in this pass, so its print is unchanged and was not rechecked.

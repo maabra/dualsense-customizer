@@ -1,68 +1,56 @@
-import {drawGtaArtwork,gtaColor,gtaSurface} from './gta-artwork.js';
+import {drawGtaArtwork,gtaColor,gtaInk,gtaSurface} from './gta-artwork.js';
 import {drawFf16Artwork} from './ff16-artwork.js';
-import {traceLayers} from './trace-store.js';
+import {isLegendContour} from './control-legends.js';
+import {traceFile,traceLayers} from './trace-store.js';
 
 export const additionalEditions=new Set(['ff16','hogwarts','lebron','concord','fortnite','helldivers','lastofus','deathstranding','yotei-gold','yotei-black','marathon','007','gta-black','gta-white','lisa','camo','genshin','monsterhunter','gow20','iconblue']);
-// Every edition that needs downloaded contours before it can be drawn. Gran Turismo,
-// Spider-Man and Ragnarök have extra hand-drawn parts but still rely on traced print.
+// Every edition that needs downloaded contours before it can be drawn.
 // Final Fantasy XVI is pure geometry, drawn from strokes without a trace file.
-export const tracedEditions=new Set([...additionalEditions,'gt','spiderman','godofwar'].filter(id=>id!=='ff16'));
-const black='#24262c',white='#e8e9e6';
+export const tracedEditions=new Set([...additionalEditions,'gt','spiderman','godofwar','wolverine-yellow','wolverine-metal','astro','astro-joyful'].filter(id=>id!=='ff16'));
+// Paint sampled from Sony's product photos, per part. Most editions keep the same black hardware.
+const hardware={trim:'#24272e',sticks:'#2c2f37',triggers:'#25282f',buttons:'#1b1c1e',dpad:'#1b1c1e',ps:'#1b1d23',mute:'#3b3e43'};
+const colors={
+ ff16:{shell:'#222428',trim:'#2c323d',buttons:'#15171a',dpad:'#17191c',sticks:'#323843',triggers:'#272c36',ps:'#14171d',create:'#191c20',mute:'#42494f'},
+ '007':{shell:'#d8b478',create:'#d6b795'},
+ genshin:{shell:'#e9e1da',trim:'#0f516a',sticks:'#165570',triggers:'#1c566f',buttons:'#e9e2db',dpad:'#ebe5de',ps:'#0d475e'},
+ deathstranding:{shell:'#26272b'},
+ monsterhunter:{shell:'#b8142f',buttons:'#a3112c',dpad:'#a3112c',create:'#9c0f29'},
+ gow20:{shell:'#dbe0e3',trim:'#d3d8da',sticks:'#34383b',triggers:'#dbe0e3',buttons:'#e2e7ec',dpad:'#e2e7ec',ps:'#adb3b5'},
+ iconblue:{shell:'#003fae',touchpad:'#0058ee',trim:'#0052d4',sticks:'#005ae2',triggers:'#003aa2',buttons:'#0035a4',dpad:'#003aae',ps:'#0038a0'},
+ marathon:{shell:'#e4e7f0',trim:'#dcdfe9',sticks:'#25282f',triggers:'#e6e9f2',buttons:'#e2e5f0',dpad:'#e4e7f4',ps:'#b9bdc9'},
+ 'yotei-gold':{shell:'#e8dfd8',trim:'#a3a5a3',sticks:'#8f918f',triggers:'#a9aca9',buttons:'#ebe3dc',dpad:'#efe8e1',ps:'#7e807e'},
+ 'yotei-black':{shell:'#e8dfd8',trim:'#a3a5a3',sticks:'#8f918f',triggers:'#a9aca9',buttons:'#ebe3dc',dpad:'#efe8e1',ps:'#7e807e'},
+ fortnite:{shell:'#58b9f2',buttons:'#74bdee',dpad:'#7cc3f3'},
+ camo:{shell:'#7b747a',create:'#2b2b2f'},
+ lisa:{shell:'#e6e6f0',trim:'#dfdfec',sticks:'#d3d5e6',triggers:'#e2e4f0',buttons:'#e2e2f0',dpad:'#e6e6f2',ps:'#aeb0c4'},
+ lastofus:{shell:'#232428',trim:'#cdd2e0',sticks:'#ced2e0',triggers:'#dde0ec',ps:'#aab0c2'},
+ helldivers:{shell:'#24272c',touchpad:'#2a2d32',trim:'#1c2229'},
+};
 export function catalogPartColor(id,group,part) {
- const control=['buttons','dpad','sticks','triggers','trim','ps','create','options','mute'].includes(group);
- if(id==='ff16')return {shell:'#222428',touchpad:'#202226',trim:'#2c323d',rear:'#202226',buttons:'#15171a',dpad:'#17191c',sticks:'#323843',triggers:'#272c36',ps:'#14171d',create:'#191c20',options:'#191c20',mute:'#42494f'}[group]||black;
  if(id.startsWith('gta'))return gtaColor(id,group);
- if(id==='lastofus')return group==='ps'?'#edf0f3':['trim','sticks','triggers'].includes(group)?'#cbd0d7':black;
- if(id==='fortnite')return ['buttons','dpad','shell','touchpad'].includes(group)?'#56b9eb':black;
- if(id==='helldivers')return group==='touchpad'?'#2a2d32':['trim','sticks','ps','mute'].includes(group)?'#1c2229':'#24272c';
- if(id==='007')return control&&!['create','options'].includes(group)?black:'#cbb276';
- if(id==='lisa')return '#e6e5df';
- if(id==='camo')return ['shell','touchpad'].includes(group)?'#858184':'#242830';
- if(id==='marathon')return ['sticks','ps'].includes(group)?black:control?'#d8dce0':white;
- if(id==='genshin')return ['trim','sticks','triggers','ps','mute'].includes(group)?'#17586b':'#eee9df';
- if(id==='monsterhunter')return ['trim','sticks','triggers','ps','mute'].includes(group)?black:'#b70932';
- if(id==='gow20')return group==='sticks'?'#24262b':['r1','r2','options'].includes(part)?'#b6122a':group==='ps'?'#64696a':'#dce0df';
- if(id==='iconblue')return ['trim','sticks','touchpad'].includes(group)?'#1265db':['buttons','dpad','triggers'].includes(group)?'#123b9a':'#094db4';
- if(id==='yotei-gold')return group==='ps'?'#747b76':group==='mute'?'#777e79':['trim','sticks','triggers'].includes(group)?'#a3aaa4':'#eee9e1';
- if(id.startsWith('yotei'))return group==='ps'?'#616660':group==='mute'?'#858a87':['trim','sticks','triggers'].includes(group)?'#a6a8a3':'#e3e0d7';
- if(id==='gta-white')return control?'#e2dfe3':'#ececed';
- if(id==='gta-black')return '#202b2b';
- return black;
+ if(id==='gow20'&&['r1','r2','options'].includes(part))return '#bb0f1c';
+ const own=colors[id]||{};
+ return own[group]||(['rear','touchpad','create','options'].includes(group)?own.create&&['create','options'].includes(group)?own.create:own.shell||'#24262c':hardware[group]||'#24262c');
 }
 export function catalogEditionSurface(id,group){return id.startsWith('gta')?gtaSurface(id,group):null;}
+/** Molded grooves as a height map: mid gray is the surface, darker is cut into it. */
 export function createEditionReliefCanvas(artwork,id,group){
- const gta=id.startsWith('gta')&&['shell','touchpad','rear'].includes(group),astro=id.startsWith('astro')&&['shell','trim'].includes(group),yotei=id==='yotei-gold'&&['shell','touchpad','rear'].includes(group);
- if(!gta&&!astro&&!yotei)return null;
+ const key=id.startsWith('gta')?{shell:'gta-leaves',rear:'gta-rear-logo'}[group]:id.startsWith('astro')?['shell','trim'].includes(group)&&'astro-relief':id.startsWith('yotei')&&{shell:'yotei-cuts-shell',touchpad:'yotei-cuts-pad',rear:'yotei-cuts-rear'}[group];
+ if(!key||!traceLayers(key))return null;
  const canvas=document.createElement('canvas');canvas.width=Math.min(2048,artwork.width);canvas.height=Math.round(canvas.width*artwork.height/artwork.width);
  const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
- if(yotei){
-  ctx.fillStyle='#808080';ctx.fillRect(0,0,w,h);
-  const project=([x,y])=>group==='touchpad'?[(x+.405)/.81*w,(.642-y)/.437*h]:[(x+1)/2*w,(.65-y)/1.3*h];
-  const cuts=group==='touchpad'?[[[-.4,.47],[-.12,.642]],[[-.4,.34],[.13,.642]],[[-.27,.205],[.39,.61]],[[-.02,.205],[.405,.43]]]:group==='shell'?[[[-.94,-.51],[-.78,-.32]],[[-.90,-.60],[-.82,-.16]],[[-.89,.33],[-.69,.55]],[[.73,.16],[.92,.40]],[[.78,-.16],[.98,.02]],[[.78,-.59],[.91,-.29]]]:[[[.12,.54],[.50,.37]],[[-.56,-.27],[.43,-.50]],[[-.18,-.47],[.40,-.39]]];
-  // Long tapered molded cuts are independent of the flat gold print. There
-  // is no random height noise or photographed shadow in this relief master.
-  ctx.fillStyle='#686868';
-  for(const [a,b] of cuts){
-   const p=project(a),q=project(b),dx=q[0]-p[0],dy=q[1]-p[1],length=Math.hypot(dx,dy),width=w*.0014;
-   const middle=[p[0]+dx*.46,p[1]+dy*.46],nx=-dy/length*width,ny=dx/length*width;
-   ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(middle[0]+nx,middle[1]+ny);ctx.lineTo(...q);ctx.lineTo(middle[0]-nx,middle[1]-ny);ctx.closePath();ctx.fill();
-  }
- }
- else if(gta)drawGtaArtwork(ctx,id,group,w,h,true,traceLayers(group==='rear'?'gta-rear-logo':'gta-relief'));
- else{
-  ctx.fillStyle='#808080';ctx.fillRect(0,0,w,h);
-  const p=([x,y])=>[(x+1)/2*w,(.65-y)/1.3*h];
-  for(const side of [-1,1]){
-   path(ctx,[[side*.48,.015],[side*.49,-.035],[side*.46,-.075]].map(p),'#686868',w*.0015);
-   path(ctx,[[side*.19,-.055],[side*.147,-.105],[side*.07,-.105]].map(p),'#686868',w*.0014);
-   for(const radius of [.175,.197]){
-    const points=Array.from({length:19},(_,i)=>{const a=(225+i*5)*Math.PI/180;return p([side*(.317+Math.cos(a)*radius),Math.sin(a)*radius]);});
-    path(ctx,points,'#686868',w*.0013);
-   }
-   for(const offset of [0,.012])path(ctx,[[side*(.65+offset),-.24],[side*(.675+offset),-.23],[side*(.72+offset),-.32],[side*(.79+offset),-.52],[side*(.775+offset),-.55],[side*(.82+offset),-.61]].map(p),'#686868',w*.0014);
-  }
- }
+ ctx.fillStyle='#808080';ctx.fillRect(0,0,w,h);
+ fillLayers(ctx,traceLayers(key),group,w,h,id.startsWith('gta')?'#555555':'#686868');
  return canvas;
+}
+/** Front artwork is stored in model units, with separate plates for the shell and touchpad. */
+const projection=(group,w,h)=>group==='touchpad'?([x,y])=>[(x+.405)/.81*w,(.642-y)/.437*h]:([x,y])=>[(x+1)/2*w,(.65-y)/1.3*h];
+function fillLayers(ctx,layers,group,w,h,color){
+ const project=projection(group,w,h);
+ for(const layer of layers){
+  ctx.beginPath();for(const points of layer.paths)contour(ctx,points.map(project));
+  ctx.fillStyle=color||layer.color;ctx.fill('evenodd');
+ }
 }
 function path(ctx,points,color,width=2){ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();}
 function contour(ctx,points) {
@@ -83,8 +71,18 @@ function isFactoryControlContour(points) {
  return [[-.623,.39],[-.723,.276],[-.524,.276],[-.623,.167],[.623,.423],[.77,.276],[.476,.276],[.623,.129],[-.467,.55],[.467,.55]].some(([x,y])=>Math.abs((x0+x1)/2-x)<.035&&Math.abs((y0+y1)/2-y)<.035);
 }
 
+// Variants reuse one set of contours with their own inks.
+const inks={
+ astro:{'#0b4fd0':'#073fb6'},'astro-joyful':{'#0b4fd0':'#073fb6'},
+ 'yotei-gold':{'#26272b':'#b98b32'},
+ 'wolverine-metal':{'#fac136':'#cfccc4','#55565a':'#626163'},
+ hogwarts:{'#baa05c':'#d9ab4a'},
+ spiderman:{'#b72238':'#c9152c'},
+ camo:{'#48464e':'#4a4349','#5e6366':'#5c5f5e','#858184':'#7b747a','#aaa6a7':'#99929a'},
+};
 export function drawTracedArtwork(ctx,id,group,w,h) {
- const key=group==='rear'?id+'-rear':group==='touchpad'&&traceLayers(id+'-pad')?id+'-pad':group==='shell'&&traceLayers(id+'-shell')?id+'-shell':id;
+ const file=traceFile(id);
+ const key=group==='rear'?id+'-rear':group==='touchpad'&&traceLayers(file+'-pad')?file+'-pad':group==='shell'&&traceLayers(file+'-shell')?file+'-shell':file;
  if(!traceLayers(key)||!['shell','touchpad','rear'].includes(group))return false;
  const registration=traceLayers(key).source?traceLayers(key):null;
  const layers=registration?traceLayers(registration.source):traceLayers(key);
@@ -103,100 +101,62 @@ export function drawTracedArtwork(ctx,id,group,w,h) {
   const [x,y]=point,m=registration.transform,z=m[2][0]*x+m[2][1]*y+m[2][2];
   return [(m[0][0]*x+m[0][1]*y+m[0][2])/z,(m[1][0]*x+m[1][1]*y+m[1][2])/z];
  };
- const project=([x,y])=>group==='touchpad'?[(x+.405)/.81*w,(.642-y)/.437*h]:[(x+1)/2*w,(.65-y)/1.3*h];
- // The Helldivers badge was traced a hair left of the molded touchpad center, and
- // the LISA eyes carry more visual weight on their left half. Recenter the print.
- const nudge=group==='touchpad'?{helldivers:.012,lisa:.026}[id]||0:0;
+ const project=projection(group,w,h);
+ // The Helldivers badge was traced a hair left of the molded touchpad center.
+ const nudge=group==='touchpad'?{helldivers:.012}[id]||0:0;
  ctx.save();
- if(group==='rear'&&['marathon','yotei-black','yotei-gold','007','lisa','godofwar','lastofus','genshin'].includes(id))for(const side of [-1,1]) {
-  const [x,y]=project([side*.82,-.6]);ctx.fillStyle=id==='genshin'?'#17586b':id==='007'?'#24262c':['godofwar','lastofus'].includes(id)?'#d9e1e4':'#92999d';ctx.beginPath();ctx.ellipse(x,y,w*.057,h*.075,side*.65,0,Math.PI*2);ctx.fill();
- }
  for(const layer of layers){
   ctx.beginPath();for(const points of layer.paths){
-   if(id==='marathon'&&group==='shell'){
-    const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
-    const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
-    // Photograph shadows beneath the grips and the original stripe panel
-    // are not print masters. The panel is rebuilt below from clean vectors.
-    if(y0<-.7||(x1<-.51&&y1<.2)||(x0<-.7&&y0<-.15&&y1<.2))continue;
-    if(x1-x0>.6&&y0<.2)continue;
-    if(Math.abs((x0+x1)/2)>.19&&Math.abs((x0+x1)/2)<.45&&Math.abs((y0+y1)/2)<.07&&x1-x0>.15)continue;
-   }
    // GT's shell print consists of the grip badges. Other dark components in
    // the source photograph are the physical controls, not edition artwork.
    if(id==='gt'&&group==='shell'){
     const xs=points.map(([x])=>x),ys=points.map(([,y])=>y);
     if(Math.max(...xs)-Math.min(...xs)>1.4&&Math.max(...ys)>.5)continue;
    }
-   if(group==='shell'&&['gt','marathon','lisa','yotei-black','yotei-gold','gta-white','fortnite'].includes(id)&&isFactoryControlContour(points))continue;
+   if(group==='shell'&&(id==='gt'&&isFactoryControlContour(points)||isLegendContour(points)))continue;
    contour(ctx,points.map(p=>{
     // Contours are shared between redraws, so nudge a copy, never the stored point.
     const [x,y]=registered(p);
     return project([x+nudge,y]);
    }));
   }
-  ctx.fillStyle=layer.color;ctx.fill('evenodd');
-  if(id==='camo'&&layer.color==='#aaa6a7'){
-   // The tiny controller symbols belong only to the light camouflage ink.
-   // Clip them to the registered contours so they never bleed onto controls.
-   ctx.save();ctx.clip('evenodd');ctx.strokeStyle='#858287';ctx.lineWidth=w*.00052;
-   const step=group==='touchpad'?w*.05:w*.022;
-   for(let row=0,y=0;y<h;y+=step,row++)for(let col=0,x=-(row%2)*step/2;x<w;x+=step,col++){
-    const r=step*.27;ctx.beginPath();
-    switch((row+col)%4){
-     case 0:ctx.moveTo(x,y-r);ctx.lineTo(x+r,y+r*.8);ctx.lineTo(x-r,y+r*.8);ctx.closePath();break;
-     case 1:ctx.arc(x,y,r,0,Math.PI*2);break;
-     case 2:ctx.rect(x-r,y-r,r*2,r*2);break;
-     default:ctx.moveTo(x-r,y-r);ctx.lineTo(x+r,y+r);ctx.moveTo(x+r,y-r);ctx.lineTo(x-r,y+r);
-    }ctx.stroke();
-   }ctx.restore();
-  }
+  ctx.fillStyle=inks[id]?.[layer.color]||layer.color;ctx.fill('evenodd');
+  if(id==='camo'&&layer.color==='#aaa6a7')drawCamoSymbols(ctx,group,w,h);
  }
- if(id==='marathon'&&group==='shell')drawMarathonGrip(ctx,w,h);
  ctx.restore();
  return true;
 }
 
-function drawMarathonGrip(ctx,w,h){
- const outlines=traceLayers('marathon-grip-outline');if(!outlines)return;
- const project=([x,y])=>[(x+1)/2*w,(.65-y)/1.3*h];
- ctx.save();ctx.beginPath();for(const layer of outlines)for(const points of layer.paths)contour(ctx,points.map(project));
- ctx.fillStyle='#b6ec24';ctx.fill();ctx.clip();
- // Continuous stripes, independent of photograph resolution and shading.
- ctx.fillStyle='#20262a';
- for(let x=-1.3;x<-.35;x+=.043){
-  const points=[[x,.045],[x+.024,.045],[x+.29,-.72],[x+.266,-.72]].map(project);
-  ctx.beginPath();points.forEach(([px,py],i)=>i?ctx.lineTo(px,py):ctx.moveTo(px,py));ctx.closePath();ctx.fill();
+/** Interlocking controller symbols that texture only the palest camouflage ink. */
+function drawCamoSymbols(ctx,group,w,h){
+ ctx.save();ctx.clip('evenodd');ctx.strokeStyle='#7f7880';
+ const step=group==='touchpad'?w*.0232:w*.0094,cell=step*.36;ctx.lineWidth=step*.085;
+ ctx.beginPath();
+ for(let row=0,y=0;y<h;y+=step,row++)for(let col=0,x=0;x<w;x+=step,col++){
+  if((row+col)%2){ctx.moveTo(x+cell,y);ctx.arc(x,y,cell,0,Math.PI*2);ctx.moveTo(x+cell*.45,y);ctx.arc(x,y,cell*.45,0,Math.PI*2);}
+  else{for(const s of [-1,1]){ctx.moveTo(x-cell*1.2,y-s*cell*1.2);ctx.lineTo(x+cell*1.2,y+s*cell*1.2);}ctx.rect(x-cell*.6,y-cell*.6,cell*1.2,cell*1.2);}
  }
- // The diagonal label follows the inside edge of the grip graphic.
- const a=project([-.861,-.64]),b=project([-.537,.075]),dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy);
- ctx.translate(...a);ctx.rotate(Math.atan2(dy,dx));
- ctx.fillStyle='#20262a';ctx.fillRect(0,-w*.0105,length,w*.021);
- ctx.fillStyle='#e8e9e6';ctx.font=`700 ${w*.0072}px monospace`;ctx.textBaseline='middle';
- for(let x=0;x<length;x+=w*.055)ctx.fillText('CONTRLR ·',x,0);
- ctx.restore();
- // Crisp direction marker at the head of the panel.
- ctx.save();const [lx,ly]=project([-.79,.135]);ctx.translate(lx,ly);
- ctx.fillStyle='#20262a';ctx.fillRect(0,0,w*.008,h*.047);ctx.fillRect(0,h*.036,w*.031,h*.011);ctx.restore();
+ ctx.stroke();ctx.restore();
 }
 
-function draw007Artwork(ctx,group,w,h){
- if(!['shell','touchpad'].includes(group))return;
- const project=([x,y])=>group==='touchpad'?[(x+.405)/.81*w,(.642-y)/.437*h]:[(x+1)/2*w,(.65-y)/1.3*h];
- const ink='#806b40',center=[0,.39792],radius=.15;
- // Printed sunburst only. The photographed shell silhouette and controls
- // must never become a second perimeter on top of the actual model.
- const rays=group==='shell'?[0,180,200,220,320,340]:[0,20,40,55,70,80,90,100,110,125,140,160,180,200,220,235,250,260,270,280,290,305,320,340];
- for(const degrees of rays){
-  const a=degrees*Math.PI/180;
-  path(ctx,[[center[0]+Math.cos(a)*radius,center[1]+Math.sin(a)*radius],[center[0]+Math.cos(a)*2,center[1]+Math.sin(a)*2]].map(project),ink,w*(group==='touchpad'?.00135:.00065));
+/** Long rays continue the touchpad's sunburst across both shells. */
+function draw007Rays(ctx,w,h){
+ const project=projection('shell',w,h);
+ for(const side of [-1,1])for(const [from,to] of [[[.38,.401],[.80,.401]],[[.36,.291],[.896,.106]],[[.50,.03],[.955,-.31]]])
+  path(ctx,[from,to].map(([x,y])=>project([x*side,y])),'#7d6238',w*.0009);
+}
+
+/** Gloss panels behind the grip print, and the broken dial around the face buttons. */
+function drawDeathStrandingShell(ctx,w,h){
+ ctx.save();ctx.translate(w/2,h/2);ctx.scale(w/2,-h/1.3);
+ const panel=[[-.852,.012],[-.689,.006],[-.660,-.007],[-.645,-.039],[-.648,-.059],[-.862,-.453],[-.880,-.473],[-.892,-.476],[-.898,-.447],[-.888,-.227]];
+ ctx.fillStyle='#302e33';
+ for(const side of [1,-1]){ctx.beginPath();panel.forEach(([x,y],i)=>i?ctx.lineTo(x*side,y):ctx.moveTo(x*side,y));ctx.closePath();ctx.fill();}
+ ctx.strokeStyle='#5b5e69';ctx.lineCap='butt';
+ for(const [from,to,width] of [[31,57,.009],[-43,-32,.009],[-59,-43,.003],[122,137,.009],[137,148,.003],[213,238,.003]]){
+  ctx.beginPath();ctx.arc(.623,.276,.15,from*Math.PI/180,to*Math.PI/180);ctx.lineWidth=width;ctx.stroke();
  }
- if(group!=='touchpad')return;
- // Keep the distinctive reference badge, isolated from the photographed
- // shell boundary and hardware. The rays outside it are clean geometry.
- const [cx,cy]=project(center);
- ctx.save();ctx.beginPath();ctx.ellipse(cx,cy,radius/.81*w,radius/.437*h,0,0,Math.PI*2);ctx.clip();
- drawTracedArtwork(ctx,'007','touchpad',w,h);ctx.restore();
+ ctx.restore();
 }
 
 function drawHelldiversPad(ctx,w,h){
@@ -319,10 +279,9 @@ export function drawCatalogArtwork(ctx,id,group,w,h) {
  if(id==='concord'){drawConcordArtwork(ctx,group,w,h);return;}
  if(id==='ff16'){drawFf16Artwork(ctx,group,w,h,catalogPartColor(id,group));return;}
  if(id==='helldivers'&&group==='touchpad')drawHelldiversPad(ctx,w,h);
- if(id==='007'){if(group==='rear')drawTracedArtwork(ctx,id,group,w,h);else draw007Artwork(ctx,group,w,h);return;}
- if(id.startsWith('gta')){
-  drawGtaArtwork(ctx,id,group,w,h,false,traceLayers(group==='rear'?'gta-rear-logo':'gta-relief'));return;
- }
+ if(id==='007'&&group==='shell')draw007Rays(ctx,w,h);
+ if(id==='deathstranding'&&group==='shell')drawDeathStrandingShell(ctx,w,h);
+ if(id.startsWith('gta')){drawGtaArtwork(ctx,id,group,w,h,key=>fillLayers(ctx,traceLayers(key)||[],group,w,h,gtaInk(id,key)));return;}
  // Every other catalog edition now has reference-derived front vectors.
  // Unknown rear surfaces retain the substrate; no invented fallback artwork.
  drawTracedArtwork(ctx,id,group,w,h);
