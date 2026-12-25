@@ -172,6 +172,8 @@ export function createEditionCanvas(id,part,group,detail='low') {
     }
     if(!wolverine&&!id.startsWith('astro')) {
       ctx.save();ctx.translate(w/2,h/2);ctx.rotate({'dpad-up':0,'dpad-right':Math.PI/2,'dpad-down':Math.PI,'dpad-left':-Math.PI/2}[part]);ctx.scale(w/256,h/256);
+      // The FF XVI arrows are printed noticeably larger than the default ones.
+      if(id==='ff16'){ctx.translate(0,13);ctx.scale(1.7,1.7);}
       polygon(ctx,[[-18,-7],[18,-7],[0,-25]],id==='genshin'?'#b79e6c':id==='iconblue'?'#b8e6fa':id==='monsterhunter'?'#d7c9d1':id==='gow20'?'#ad2334':id==='yotei-gold'?'#b8953d':id.startsWith('gta')?(id==='gta-white'?'#b8a4bb':'#b285a3'):id==='fortnite'?'#60869c':'#90949c');ctx.restore();
     }
     return canvas;

@@ -1,14 +1,16 @@
 import {drawGtaArtwork,gtaColor,gtaSurface} from './gta-artwork.js';
+import {drawFf16Artwork} from './ff16-artwork.js';
 import {traceLayers} from './trace-store.js';
 
 export const additionalEditions=new Set(['ff16','hogwarts','lebron','concord','fortnite','helldivers','lastofus','deathstranding','yotei-gold','yotei-black','marathon','007','gta-black','gta-white','lisa','camo','genshin','monsterhunter','gow20','iconblue']);
 // Every edition that needs downloaded contours before it can be drawn. Gran Turismo,
 // Spider-Man and Ragnarök have extra hand-drawn parts but still rely on traced print.
-export const tracedEditions=new Set([...additionalEditions,'gt','spiderman','godofwar']);
+// Final Fantasy XVI is pure geometry, drawn from strokes without a trace file.
+export const tracedEditions=new Set([...additionalEditions,'gt','spiderman','godofwar'].filter(id=>id!=='ff16'));
 const black='#24262c',white='#e8e9e6';
 export function catalogPartColor(id,group,part) {
  const control=['buttons','dpad','sticks','triggers','trim','ps','create','options','mute'].includes(group);
- if(id==='ff16')return {shell:'#222428',touchpad:'#202226',trim:'#1a1e24',rear:'#202226',buttons:'#15171a',dpad:'#17191c',sticks:'#1d2228',triggers:'#171b20',ps:'#111418',create:'#191c20',options:'#191c20',mute:'#42494f'}[group]||black;
+ if(id==='ff16')return {shell:'#222428',touchpad:'#202226',trim:'#2c323d',rear:'#202226',buttons:'#15171a',dpad:'#17191c',sticks:'#323843',triggers:'#272c36',ps:'#14171d',create:'#191c20',options:'#191c20',mute:'#42494f'}[group]||black;
  if(id.startsWith('gta'))return gtaColor(id,group);
  if(id==='lastofus')return group==='ps'?'#edf0f3':['trim','sticks','triggers'].includes(group)?'#cbd0d7':black;
  if(id==='fortnite')return ['buttons','dpad','shell','touchpad'].includes(group)?'#56b9eb':black;
@@ -315,6 +317,7 @@ function drawConcordArtwork(ctx,group,w,h){
 export function drawCatalogArtwork(ctx,id,group,w,h) {
  if(!['shell','touchpad','rear','trim'].includes(group))return;
  if(id==='concord'){drawConcordArtwork(ctx,group,w,h);return;}
+ if(id==='ff16'){drawFf16Artwork(ctx,group,w,h,catalogPartColor(id,group));return;}
  if(id==='helldivers'&&group==='touchpad')drawHelldiversPad(ctx,w,h);
  if(id==='007'){if(group==='rear')drawTracedArtwork(ctx,id,group,w,h);else draw007Artwork(ctx,group,w,h);return;}
  if(id.startsWith('gta')){
