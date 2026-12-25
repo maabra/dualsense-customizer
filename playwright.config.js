@@ -2,16 +2,17 @@ import {defineConfig} from '@playwright/test';
 
 export default defineConfig({
   testDir:'tests/e2e',
-  timeout:60000,
+  // CI draws every frame on a couple of CPU cores, several times slower than a desktop.
+  timeout:process.env.CI?150000:60000,
   expect:{timeout:15000},
   fullyParallel:true,
-  workers:2,
+  workers:process.env.CI?1:2,
   reporter:'list',
   forbidOnly:Boolean(process.env.CI),
   use:{
     baseURL:'http://127.0.0.1:4179',
-    viewport:{width:1280,height:800},
-    trace:'retain-on-failure',
+    viewport:{width:1000,height:640},
+    screenshot:'only-on-failure',
     launchOptions:{
       // Software rendering, so tests also run on machines without a GPU.
       args:['--use-angle=swiftshader','--enable-unsafe-swiftshader'],

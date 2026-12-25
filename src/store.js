@@ -142,11 +142,18 @@ export const editions=catalog.filter(entry=>entry.type==='edition');
 
 // ---- Messages -----------------------------------------------------------------
 export const toast=reactive({text:'',action:null});
-let toastTimer;
+let toastTimer,toastCount=0;
 /** `action` is an optional {label, run} shown as a button, usually Undo. */
 export function notify(text,action=null){
   toast.text=text;toast.action=action;
-  clearTimeout(toastTimer);toastTimer=setTimeout(dismissToast,action?7000:3500);
+  // Applying a design can hold up the page on slow devices. Start counting once the
+  // message is on screen, so there is always time to use its button.
+  clearTimeout(toastTimer);
+  const shown=++toastCount;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(shown===toastCount)resumeToast();}));
 }
+/** Pointing at or focusing the message keeps it open. */
+export const holdToast=()=>{clearTimeout(toastTimer);};
+export function resumeToast(){clearTimeout(toastTimer);toastTimer=setTimeout(dismissToast,toast.action?8000:3500);}
 export function dismissToast(){toast.text='';toast.action=null;}
 export const undoAction={label:'Undo',run:()=>{undo();dismissToast();}};

@@ -46,7 +46,7 @@
     </MobileDrawer>
   </main>
 
-  <div id="toast" :class="{show:toast.text}"><span role="status">{{toast.text}}</span><button v-if="toast.action" class="text-button" @click="toast.action.run()">{{toast.action.label}}</button></div>
+  <div id="toast" :class="{show:toast.text}" @pointerenter="holdToast" @pointerleave="resumeToast" @focusin="holdToast" @focusout="resumeToast"><span role="status">{{toast.text}}</span><button v-if="toast.action" class="text-button" @click="toast.action.run()">{{toast.action.label}}</button></div>
 </template>
 
 <script setup>
@@ -58,7 +58,7 @@ import {designFromHash,designHash,isDesignHash} from './design.js';
 import {modelById} from './models.js';
 import {storage} from './storage.js';
 import {readPreferences,writePreferences} from './preferences.js';
-import {advanced,applyDesign,build,canRedo,canUndo,choosePalette,commit,currentDesign,forgetUploads,light,notify,partLabel,randomize,redo,selectableKey,selectedPart,setAdvanced,startSession,studio,toast,undo,undoAction,uploads} from './store.js';
+import {advanced,applyDesign,build,canRedo,canUndo,choosePalette,commit,currentDesign,forgetUploads,holdToast,light,notify,partLabel,randomize,redo,resumeToast,selectableKey,selectedPart,setAdvanced,startSession,studio,toast,undo,undoAction,uploads} from './store.js';
 import AppIcon from './components/AppIcon.vue';
 import AppearanceEditor from './components/AppearanceEditor.vue';
 import DesignsPanel from './components/DesignsPanel.vue';
