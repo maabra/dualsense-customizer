@@ -137,12 +137,12 @@ main.panel-collapsed #panel { display: none; }
 .part { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 14px 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); transition: background .15s, border-color .15s; }
 .part:hover { border-color: #8fb6ea; background: var(--surface-hover); }
 .part.active { border-color: var(--accent); background: var(--surface-active); }
-.part .part-icon { width: 58px; height: 43px; }
+.part .part-icon { width: 88px; }
 .part-name { font-size: 13px; font-weight: 500; line-height: 1.25; text-align: center; }
 .part-current { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; color: var(--text-soft); }
 .advanced-parts { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; }
 .advanced-parts .part { padding: 12px 6px 10px; }
-.advanced-parts .part-icon { width: 40px; height: 34px; }
+.advanced-parts .part-icon { width: 64px; }
 .advanced-parts .part-name { font-size: 12px; }
 .part-lock { position: absolute; top: 7px; right: 7px; width: 15px; height: 15px; color: var(--accent); }
 
@@ -150,7 +150,7 @@ main.panel-collapsed #panel { display: none; }
 .back-to-parts { display: flex; align-items: center; gap: 6px; min-height: 32px; margin: -6px 0 10px -6px; padding: 0 10px 0 0; border: 0; background: none; color: #aec9ed; font-size: 13px; }
 .back-to-parts:hover { color: #fff; }
 .selected-part-heading { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
-.selected-part-heading > .part-icon { width: 54px; height: 46px; }
+.selected-part-heading > .part-icon { width: 64px; }
 .selected-part-heading h2 { flex: 1; font-size: 22px; line-height: 1.15; }
 .part-actions { display: flex; }
 .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 16px 6px; margin-top: 20px; }

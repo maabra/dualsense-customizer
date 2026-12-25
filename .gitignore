@@ -11,5 +11,6 @@ playwright-report/
 !/scripts/export-vector-artwork.mjs
 !/scripts/vector-canvas.mjs
 !/scripts/render-thumbnails.mjs
+!/scripts/render-part-icons.mjs
 !/scripts/compress-model.mjs
 /assets/

@@ -21,6 +21,6 @@ The model remains subject to its CC BY 4.0 attribution requirements. This notice
 
 ## Other project assets
 
-Part-selector icons were generated for this project using an image-generation tool; they are not official Sony UI assets. Reference photograph URLs and uncertainty notes are recorded in the asset documentation. Source code and reconstructed graphic experiments do not transfer ownership of any underlying third-party design.
+Part-selector pictures are rendered from the supplied controller model; they are not official Sony UI assets. Reference photograph URLs and uncertainty notes are recorded in the asset documentation. Source code and reconstructed graphic experiments do not transfer ownership of any underlying third-party design.
 
 No blanket license to third-party assets is granted by this repository. Any reuse must respect the applicable original licenses and rights-holder permissions.

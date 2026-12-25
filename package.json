@@ -11,7 +11,8 @@
     "prepare-models": "python scripts/prepare_models.py",
     "test": "node --test 'tests/unit/*.test.js'",
     "test:e2e": "playwright test",
-    "thumbnails": "node scripts/render-thumbnails.mjs"
+    "thumbnails": "node scripts/render-thumbnails.mjs",
+    "part-icons": "node scripts/render-part-icons.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
