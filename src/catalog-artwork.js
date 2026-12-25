@@ -1,17 +1,10 @@
-import tracesUrl from './catalog-traces.json?url';
-import {drawGtaArtwork,gtaColor,gtaSurface} from './gta-artwork';
+import {drawGtaArtwork,gtaColor,gtaSurface} from './gta-artwork.js';
+import {traceLayers} from './trace-store.js';
 
 export const additionalEditions=new Set(['ff16','hogwarts','lebron','concord','fortnite','helldivers','lastofus','deathstranding','yotei-gold','yotei-black','marathon','007','gta-black','gta-white','lisa','camo','genshin','monsterhunter','gow20','iconblue']);
-let traces={},tracesLoaded=false,tracesPromise;
-export function catalogTracesReady(){return tracesLoaded;}
-export function loadCatalogTraces(){
- if(tracesLoaded)return Promise.resolve();
- if(!tracesPromise)tracesPromise=fetch(tracesUrl).then(response=>{
-  if(!response.ok)throw new Error(`Edition artwork request failed (${response.status})`);
-  return response.json();
- }).then(data=>{traces=data;tracesLoaded=true;}).catch(error=>{tracesPromise=null;throw error;});
- return tracesPromise;
-}
+// Every edition that needs downloaded contours before it can be drawn. Gran Turismo,
+// Spider-Man and Ragnarök have extra hand-drawn parts but still rely on traced print.
+export const tracedEditions=new Set([...additionalEditions,'gt','spiderman','godofwar']);
 const black='#24262c',white='#e8e9e6';
 export function catalogPartColor(id,group,part) {
  const control=['buttons','dpad','sticks','triggers','trim','ps','create','options','mute'].includes(group);
@@ -53,7 +46,7 @@ export function createEditionReliefCanvas(artwork,id,group){
    ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(middle[0]+nx,middle[1]+ny);ctx.lineTo(...q);ctx.lineTo(middle[0]-nx,middle[1]-ny);ctx.closePath();ctx.fill();
   }
  }
- else if(gta)drawGtaArtwork(ctx,id,group,w,h,true,traces[group==='rear'?'gta-rear-logo':'gta-relief']);
+ else if(gta)drawGtaArtwork(ctx,id,group,w,h,true,traceLayers(group==='rear'?'gta-rear-logo':'gta-relief'));
  else{
   ctx.fillStyle='#808080';ctx.fillRect(0,0,w,h);
   const p=([x,y])=>[(x+1)/2*w,(.65-y)/1.3*h];
@@ -89,10 +82,10 @@ function isFactoryControlContour(points) {
 }
 
 export function drawTracedArtwork(ctx,id,group,w,h) {
- const key=group==='rear'?id+'-rear':group==='touchpad'&&traces[id+'-pad']?id+'-pad':group==='shell'&&traces[id+'-shell']?id+'-shell':id;
- if(!traces[key]||!['shell','touchpad','rear'].includes(group))return false;
- const registration=traces[key].source?traces[key]:null;
- const layers=registration?traces[registration.source]:traces[key];
+ const key=group==='rear'?id+'-rear':group==='touchpad'&&traceLayers(id+'-pad')?id+'-pad':group==='shell'&&traceLayers(id+'-shell')?id+'-shell':id;
+ if(!traceLayers(key)||!['shell','touchpad','rear'].includes(group))return false;
+ const registration=traceLayers(key).source?traceLayers(key):null;
+ const layers=registration?traceLayers(registration.source):traceLayers(key);
  const registered=point=>{
   if(!registration)return point;
   if(registration.landmarks){
@@ -109,6 +102,9 @@ export function drawTracedArtwork(ctx,id,group,w,h) {
   return [(m[0][0]*x+m[0][1]*y+m[0][2])/z,(m[1][0]*x+m[1][1]*y+m[1][2])/z];
  };
  const project=([x,y])=>group==='touchpad'?[(x+.405)/.81*w,(.642-y)/.437*h]:[(x+1)/2*w,(.65-y)/1.3*h];
+ // The Helldivers badge was traced a hair left of the molded touchpad center, and
+ // the LISA eyes carry more visual weight on their left half. Recenter the print.
+ const nudge=group==='touchpad'?{helldivers:.012,lisa:.026}[id]||0:0;
  ctx.save();
  if(group==='rear'&&['marathon','yotei-black','yotei-gold','007','lisa','godofwar','lastofus','genshin'].includes(id))for(const side of [-1,1]) {
   const [x,y]=project([side*.82,-.6]);ctx.fillStyle=id==='genshin'?'#17586b':id==='007'?'#24262c':['godofwar','lastofus'].includes(id)?'#d9e1e4':'#92999d';ctx.beginPath();ctx.ellipse(x,y,w*.057,h*.075,side*.65,0,Math.PI*2);ctx.fill();
@@ -132,14 +128,9 @@ export function drawTracedArtwork(ctx,id,group,w,h) {
    }
    if(group==='shell'&&['gt','marathon','lisa','yotei-black','yotei-gold','gta-white','fortnite'].includes(id)&&isFactoryControlContour(points))continue;
    contour(ctx,points.map(p=>{
-    const q=registered(p);
-    // The Helldivers badge and eagle were traced a hair left of the molded
-    // touchpad center. Recenter only the artwork, leaving the dot field fixed.
-    if(id==='helldivers'&&group==='touchpad')q[0]+=.012;
-    // The Lisa eye illustration has more visual weight on its left half;
-    // offset its registered print slightly so the face sits on the pad center.
-    if(id==='lisa'&&group==='touchpad')q[0]+=.026;
-    return project(q);
+    // Contours are shared between redraws, so nudge a copy, never the stored point.
+    const [x,y]=registered(p);
+    return project([x+nudge,y]);
    }));
   }
   ctx.fillStyle=layer.color;ctx.fill('evenodd');
@@ -165,7 +156,7 @@ export function drawTracedArtwork(ctx,id,group,w,h) {
 }
 
 function drawMarathonGrip(ctx,w,h){
- const outlines=traces['marathon-grip-outline'];if(!outlines)return;
+ const outlines=traceLayers('marathon-grip-outline');if(!outlines)return;
  const project=([x,y])=>[(x+1)/2*w,(.65-y)/1.3*h];
  ctx.save();ctx.beginPath();for(const layer of outlines)for(const points of layer.paths)contour(ctx,points.map(project));
  ctx.fillStyle='#b6ec24';ctx.fill();ctx.clip();
@@ -327,7 +318,7 @@ export function drawCatalogArtwork(ctx,id,group,w,h) {
  if(id==='helldivers'&&group==='touchpad')drawHelldiversPad(ctx,w,h);
  if(id==='007'){if(group==='rear')drawTracedArtwork(ctx,id,group,w,h);else draw007Artwork(ctx,group,w,h);return;}
  if(id.startsWith('gta')){
-  drawGtaArtwork(ctx,id,group,w,h,false,traces[group==='rear'?'gta-rear-logo':'gta-relief']);return;
+  drawGtaArtwork(ctx,id,group,w,h,false,traceLayers(group==='rear'?'gta-rear-logo':'gta-relief'));return;
  }
  // Every other catalog edition now has reference-derived front vectors.
  // Unknown rear surfaces retain the substrate; no invented fallback artwork.

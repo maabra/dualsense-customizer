@@ -11,6 +11,7 @@
     "prepare-models": "python scripts/prepare_models.py"
   },
   "devDependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
     "@playwright/test": "^1.64.1",
     "@vitejs/plugin-vue": "^6.0.10",
     "three": "^0.180.0",

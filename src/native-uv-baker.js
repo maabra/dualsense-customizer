@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {parentPart} from './catalog';
+import {parentPart} from './catalog.js';
 
 // The supplied UV unwrap is the shared template. Bake each vector artwork and
 // its independent finish map into those UV islands once, then render with the

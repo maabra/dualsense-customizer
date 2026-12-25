@@ -1,4 +1,4 @@
-import { recreatedEditions } from './edition-artwork';
+import { recreatedEditions } from './edition-artwork.js';
 export const parts = [
   ['shell', 'Front shell', '◒'], ['touchpad', 'Touchpad', '▱'],
   ['buttons', 'Face buttons', '◈'], ['dpad', 'D-pad', '✚'],
