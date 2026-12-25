@@ -1,6 +1,6 @@
 # Controller assets and reference accuracy
 
-DualSense Studio is an unofficial visual configurator. All 28 listed editions have SVG artwork masters; designs are reconstructed from product references and are not authenticated factory maps. No controller artwork is image-generated. The separate part-selector icons are image-generated.
+DualSense Studio is an unofficial visual configurator. All 28 listed editions have SVG artwork masters; designs are reconstructed from product references and are not authenticated factory maps. No controller artwork is image-generated. The part-selector pictures are rendered from the controller model.
 
 ## Shared native-UV workflow
 

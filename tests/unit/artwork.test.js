@@ -1,11 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {existsSync} from 'node:fs';
 import {readFile,readdir} from 'node:fs/promises';
 import {VectorCanvas} from '../../scripts/vector-canvas.mjs';
 globalThis.document={createElement:()=>new VectorCanvas()};
 const {addTraces,traceFile,traceLayers}=await import('../../src/trace-store.js');
 const {tracedEditions}=await import('../../src/catalog-artwork.js');
 const {createEditionCanvas,recreatedEditions}=await import('../../src/edition-artwork.js');
+const {advancedParts,parts}=await import('../../src/catalog.js');
+const {iconKeys,iconPosition,iconSheet}=await import('../../src/part-icons.js');
 
 const directory=new URL('../../src/traces/',import.meta.url);
 const read=async file=>JSON.parse(await readFile(new URL(file,directory),'utf8'));
@@ -27,4 +30,12 @@ test('drawing twice gives the same picture',()=>{
   const stored=JSON.stringify(traceLayers('lisa-pad'));
   for(const id of recreatedEditions)assert.deepEqual(draw(id),draw(id),id);
   assert.equal(JSON.stringify(traceLayers('lisa-pad')),stored);
+});
+
+test('every part card has its own picture on the sheet',()=>{
+  const keys=[...parts,...advancedParts].map(([key])=>key);
+  for(const key of keys)assert.ok(iconKeys.includes(key),key);
+  const positions=iconKeys.map(iconPosition);
+  assert.equal(new Set(positions).size,iconKeys.length);
+  assert.ok(existsSync(new URL(`../../public/${iconSheet}`,import.meta.url)));
 });

@@ -345,20 +345,37 @@ export function createStudio(container, report) {
   frame = requestAnimationFrame(loop);
 
   // ---- Image capture ------------------------------------------------------
+  /** Shows only some parts, seen from one direction, and returns a camera that fits them. */
+  function isolate({parts,direction}) {
+    const wanted=meshes.filter(mesh=>parts.includes(mesh.material.name)),hidden=[];
+    for(const object of [...meshes.filter(mesh=>!wanted.includes(mesh)),shadow,...barHalos,...barLights])if(object.visible){object.visible=false;hidden.push(object);}
+    pivot.rotation.set(0,0,0);pivot.updateMatrixWorld(true);
+    // Parts share vertex buffers, so measure only the vertices each one draws.
+    const bounds=new THREE.Box3(),vertex=new THREE.Vector3();
+    for(const {geometry:{index,attributes:{position}},matrixWorld} of wanted)for(let i=0;i<(index||position).count;i++)
+      bounds.expandByPoint(vertex.fromBufferAttribute(position,index?index.getX(i):i).applyMatrix4(matrixWorld));
+    const {center,radius}=bounds.getBoundingSphere(new THREE.Sphere());
+    const shot=new THREE.OrthographicCamera(-radius,radius,radius,-radius,.01,20);
+    shot.position.set(...direction).setLength(8).add(center);shot.lookAt(center);
+    return {shot,restore(){hidden.forEach(object=>{object.visible=true;});}};
+  }
   /** Draws the controller at any size, independent of the window. Returns a 2D canvas. */
-  function capture({width,height,backdrop=null,thumbnail=false}={}) {
+  function capture({width,height,backdrop=null,thumbnail=false,only=null}={}) {
     const size=renderer.getSize(new THREE.Vector2()),ratio=renderer.getPixelRatio();
     if(!width){width=Math.round(size.x*ratio);height=Math.round(size.y*ratio);}
     const limit=Math.min(1,renderer.capabilities.maxTextureSize/Math.max(width,height));
     width=Math.round(width*limit);height=Math.round(height*limit);
-    const shot=camera.clone(),tilt=pivot.rotation.clone(),lit=highlighted;
-    if(thumbnail) {
+    const tilt=pivot.rotation.clone(),lit=highlighted;
+    const isolated=only&&isolate(only),shot=isolated?isolated.shot:camera.clone();
+    if(isolated)renderer.shadowMap.needsUpdate=true;
+    else if(thumbnail) {
       shot.position.set(...THUMBNAIL.direction).setLength(THUMBNAIL.distance).add(new THREE.Vector3(0,-.05,0));
       shot.lookAt(0,-.05,0);pivot.rotation.set(...THUMBNAIL.tilt);renderer.shadowMap.needsUpdate=true;
     }
     // Wide images would leave the controller small, so move in unless it's already close.
     else if(camera.position.distanceTo(controls.target)>=3.6)shot.zoom=THREE.MathUtils.clamp(width/height/1.2,1,1.4);
-    shot.aspect=width/height;shot.fov=fieldOfView(shot.aspect);shot.updateProjectionMatrix();
+    if(!isolated){shot.aspect=width/height;shot.fov=fieldOfView(shot.aspect);}
+    shot.updateProjectionMatrix();
     const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
     const ctx=canvas.getContext('2d');
     if(backdrop)paintBackdrop(ctx,backdrop,width,height);
@@ -368,8 +385,8 @@ export function createStudio(container, report) {
       renderer.render(scene,shot);
       ctx.drawImage(renderer.domElement,0,0,width,height);
     }finally{
-      highlight(lit);
-      pivot.rotation.copy(tilt);if(thumbnail)renderer.shadowMap.needsUpdate=true;
+      highlight(lit);isolated?.restore();
+      pivot.rotation.copy(tilt);if(thumbnail||isolated)renderer.shadowMap.needsUpdate=true;
       renderer.setPixelRatio(ratio);renderer.setSize(size.x,size.y);
       render();
     }

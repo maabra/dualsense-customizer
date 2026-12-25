@@ -34,7 +34,7 @@ Press `?` in the studio for keyboard shortcuts.
 
 The default controller uses the supplied model and its original textures. All 28 listed edition entries include reference-based artwork approximations. Wolverine and fifteen other front layouts use photo-derived contours; complex character illustrations and some logos remain simplified. These are not extracted official texture maps. See the asset documentation for per-edition accuracy limits. The catalog does not claim to cover every regional or promotional release.
 
-Generated part-selector icons are displayed from a transparent 5×5 atlas. The [icon asset notes and exact generation prompt](public/icons/README.md) describe the built-in image-generation step. Controller artwork is drawn in code, not image-generated.
+Part-selector pictures are rendered from the controller model by `npm run part-icons`. See the [icon notes](public/icons/README.md). Neither they nor the controller artwork are image-generated.
 
 Recreated artwork and independent ink finishes are baked into the supplied model's native UV charts. Shell halves share a continuous layout, while touchpad artwork has its own perspective registration. Clear face-button caps sit above separate symbol inserts. Imported textures use the supplied model's original UV layout. Choosing an edition changes only the selected part; **Use on the whole controller** applies a complete edition.
 
@@ -58,6 +58,7 @@ npm run dev
 | `npm test` | Unit tests: saved designs, links, undo, randomizing, artwork, controller messages |
 | `npm run test:e2e` | Browser tests. Run `npx playwright install chromium` once, or set `CHROMIUM_PATH` |
 | `npm run thumbnails` | Re-renders the edition previews after artwork or lighting changes |
+| `npm run part-icons` | Re-renders the part pictures in the menu after model, lighting or part list changes |
 
 ## Deployment
 
