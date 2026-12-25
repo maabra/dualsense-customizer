@@ -808,5 +808,66 @@
         2400
       ]
     }
-  ]
+  ],
+  "photoComparisonPass": {
+    "method": "Compared with renders; contours traced through one shared camera warp.",
+    "sources": {
+      "wolverine": [
+        "https://blog.ja.playstation.com/2026/08/11/20260811-ps5-limited-edition-marvels-wolverine-o",
+        "https://gmedia.playstation.com/is/image/SIEPDC/DUALSENSE-LE-MWOLVERINE-PR-16x9-01-06jul26-en",
+        "https://gmedia.playstation.com/is/image/SIEPDC/DUALSENSE-LE-MWOLVERINE-PR-05-ADAMANTI-16x9-01-06jul26-en",
+        "https://gmedia.playstation.com/is/image/SIEPDC/DUALSENSE-LE-MWOLVERINE-PR-05-YELL-16x9-01-06jul26-en"
+      ],
+      "deathstranding": [
+        "https://blog.ja.playstation.com/2025/05/08/20250508-ds2ds"
+      ],
+      "genshin": [
+        "https://blog.ja.playstation.com/2025/12/02/20251202-genshin"
+      ],
+      "marathon": [
+        "https://blog.ja.playstation.com/2026/01/20/20260120-marathon",
+        "https://gmedia.playstation.com/is/image/SIEPDC/DualsenseController-Marathon-05-16x9-01-28feb26$en"
+      ],
+      "fortnite": [
+        "https://blog.ja.playstation.com/2024/09/25/20240925-fortnitedualsense"
+      ],
+      "yotei": [
+        "https://blog.ja.playstation.com/2025/07/11/20250711-goy",
+        "https://gmedia.playstation.com/is/image/SIEPDC/DualSense-GoY05_Black-16x9-01-28feb26$en"
+      ],
+      "gta": [
+        "https://blog.ja.playstation.com/2026/09/03/20260903-sop-gtavi-dualsense-o"
+      ],
+      "astro": [
+        "https://blog.ja.playstation.com/2024/07/29/20240729-astro"
+      ],
+      "gt": [
+        "https://blog.ja.playstation.com/2026/10/14/20261014-gt-dualsense-o",
+        "https://gmedia.playstation.com/is/image/SIEPDC/DualSense-LE-GT-PR5-16x9-01-06jul26-_en"
+      ],
+      "lisa": [
+        "https://blog.ja.playstation.com/2026/09/24/20260924-psxlisa-dualsense",
+        "https://gmedia.playstation.com/is/image/SIEPDC/DUALSENSE-LE-LISA-PR-01-16x9-01-08aug26-_en"
+      ],
+      "lastofus": [
+        "https://blog.playstation.com/uploads/2025/03/20b818b1f170e9deab3c21bf4bf00ca0abd6022b.jpeg",
+        "https://blog.playstation.com/uploads/2025/03/e60952be5522338c981798946b9d5d194edab9e2.jpeg"
+      ],
+      "gow20": [
+        "https://blog.ja.playstation.com/2025/09/25/20250925-gow-dualsense"
+      ],
+      "iconblue": [
+        "https://blog.ja.playstation.com/2026/06/23/20260623-dualsense-icon-blue-reveal-s"
+      ],
+      "hogwarts": [
+        "https://gmedia.playstation.com/is/image/SIEPDC/PWTC-Hogwarts-DualSense"
+      ],
+      "helldivers": [
+        "https://blog.playstation.com/uploads/2024/12/cc7fa5f70e8fcf6cd58da78dc5a4bf80f4a76292.jpg"
+      ],
+      "spiderman": [
+        "https://gmedia.playstation.com/is/image/SIEPDC/spider-man-2-limited-edition-dualsense-image-block-01-en-25jul23"
+      ]
+    }
+  }
 }

@@ -19,11 +19,11 @@ export function createSurfaceCanvas(artwork,id,group) {
   if(['shell','touchpad','trim','rear'].includes(group)) {
    if(id.startsWith('wolverine')) {
     const silver=chroma<.12&&hi>.25,yellow=r>.55&&g>.42&&b<.42;
-    if(silver){rough=.23;metal=.8;coat=.16;ink=1;}
+    if(silver){rough=.36;metal=.3;coat=.12;ink=1;}
     else if(yellow){rough=.38;metal=0;coat=.12;ink=1;}
    }else if(['ff16','hogwarts','yotei-gold','genshin'].includes(id)) {
     if(r>.29&&r>b*1.15&&g>b*1.08){
-     const profile={ff16:[.42,.38,.06],hogwarts:[.32,.6,.1],'yotei-gold':[.38,.48,.08],genshin:[.4,.4,.08]}[id];
+     const profile={ff16:[.42,.38,.06],hogwarts:[.36,.4,.1],'yotei-gold':[.38,.48,.08],genshin:[.4,.4,.08]}[id];
      [rough,metal,coat]=profile;ink=1;
     }
     else if(id==='ff16'&&b>r*1.25&&g>r*1.15&&b>.3){rough=.48;metal=.08;coat=.06;ink=1;}
@@ -45,7 +45,7 @@ export function createSurfaceCanvas(artwork,id,group) {
    else if(id==='deathstranding'&&r>.6&&g>.3&&b<.45){rough=.4;coat=.1;ink=1;}
    else if(id==='gt'&&hi<.3){rough=.37;coat=.2;ink=1;}
    else if(id==='lisa'&&hi<.5){rough=.6;coat=.04;ink=1;}
-   else if(id==='lisa'&&hi<.75&&chroma<.12){rough=.4;metal=.45;coat=.08;ink=1;}
+   else if(id==='lisa'&&hi<.75&&chroma<.12){rough=.36;metal=.15;coat=.08;ink=1;}
    else if(id==='yotei-black'&&hi<.5){rough=.78;coat=0;ink=1;}
    else if(id==='concord'&&r>g*1.35&&r>b*1.25){rough=.49;coat=.055;ink=1;}
    else if(id==='concord'&&g>r*1.18&&b>r*1.08){rough=.37;coat=.13;ink=1;}
